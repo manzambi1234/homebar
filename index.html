@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="나의 홈바">
+<meta name="theme-color" content="#1b1016">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>나의 홈바</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1b1016;--sf:#2a1a22;--sf2:#3a2530;--ink:#f6ecf0;--mu:#bfa8b4;--ac:#ff8a65;--wood:#7a4a2c;--ok:#a6e3b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Nanum Myeongjo",serif;line-height:1.1;margin:0;font-weight:800}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;background:var(--sf2)}
+.pri{background:var(--ac);color:#2a0f0a;font-weight:700}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+.mu{color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+header{padding:calc(28px + env(safe-area-inset-top)) 0 12px;background:radial-gradient(120% 90% at 85% 0%,#5a1f36 0%,transparent 60%)}
+header h1{font-size:clamp(34px,8vw,50px)}
+#cnt{margin:6px 0 0;font-size:15px}
+.tabs{display:flex;background:var(--sf);border-radius:14px;padding:4px;gap:4px;margin-top:18px}
+.tabs button{flex:1;background:none;color:var(--mu);font-weight:600;padding:0 8px}
+.tabs button[aria-selected=true]{background:var(--sf2);color:var(--ink)}
+#st{font-size:14px;color:var(--ac);margin:10px 0 0}
+#st:empty{display:none}
+</style>
+<header>
+<div class="wrap" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1>나의 홈바</h1><p id="cnt" class="mu">진열장과 칵테일 노트</p></div><button data-act="backup" style="flex:none;margin-top:6px">백업</button></div>
+<div class="wrap"><div class="tabs" role="tablist">
+  <button role="tab" id="t-shelf" aria-selected="true">내 바</button>
+  <button role="tab" id="t-cocktails" aria-selected="false">내 칵테일</button>
+  <button role="tab" id="t-find" aria-selected="false">찾기</button>
+</div><p id="st"></p></div>
+</header>
+
+<style>
+.bar{display:flex;gap:8px;align-items:center;margin:16px 0 10px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;border-radius:99px;padding:0 14px;font-size:14px;background:var(--sf);color:var(--mu)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.shelf{background:linear-gradient(#24151c,#1f1218);border-radius:18px;padding:18px 12px 6px;box-shadow:inset 0 0 0 1px #3a2530}
+.row{display:grid;gap:8px;align-items:end;padding:0 6px;min-height:150px}
+.ledge{height:14px;margin:0 -6px 18px;border-radius:3px;background:linear-gradient(#9a6440,var(--wood) 40%,#4c2c19);box-shadow:0 8px 14px -6px #000}
+.btl{background:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px}
+.btl svg{width:52px;height:110px;filter:drop-shadow(0 4px 6px #0008)}
+.btl .ph{width:62px;height:110px;border-radius:12px 12px 6px 6px;object-fit:cover;box-shadow:0 4px 10px #0009}
+.btl span{font-size:12px;line-height:1.25;max-width:84px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);min-height:2.5em}
+.empty{text-align:center;padding:10px 12px 22px}
+.empty p{margin:6px 0 14px}
+.ghost svg{opacity:.18}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 10px}
+.sec h2{font-size:24px}
+.pantry{background:var(--sf);border-radius:18px;padding:14px}
+.pg{margin-bottom:12px}.pg:last-child{margin-bottom:0}
+.pg h4{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:600}
+.pw{display:flex;flex-wrap:wrap;gap:8px}
+.pi{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border-radius:99px;padding:0 14px 0 6px;min-height:40px;font-size:15px}
+.pi .dot{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover}
+</style>
+<main class="wrap">
+<section id="v-shelf">
+  <div class="bar"><div class="chips" id="cats"></div><button class="pri" data-act="newb">+ 술 추가</button></div>
+  <div class="shelf" id="shelf"></div>
+  <div class="sec"><h2>재료함</h2><button class="pri" data-act="newp">+ 재료 추가</button></div>
+  <div class="pantry" id="pantry"></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:12px}
+.card{background:var(--sf);border-radius:16px;overflow:hidden;padding:0;text-align:left;display:flex;flex-direction:column;min-height:0}
+.card .im{aspect-ratio:4/5;width:100%;object-fit:cover;display:block;background:var(--sf2)}
+.card .noim{aspect-ratio:4/5;display:grid;place-items:center;background:linear-gradient(160deg,#4a1d30,#2a1a22)}
+.card .noim svg{width:44%}
+.card b{display:block;padding:10px 12px 0;font-size:16px}
+.card small{display:block;padding:2px 12px 12px;color:var(--mu);font-size:13px}
+.card small.all{color:var(--ok)}
+</style>
+<section id="v-cocktails" hidden>
+  <div class="bar"><div class="chips"><button class="chip" id="canmake" aria-pressed="false">재료가 다 있는 것만</button></div><button class="pri" data-act="newr">+ 칵테일 등록</button></div>
+  <div class="grid" id="list"></div>
+</section>
+
+<style>
+.fh{background:linear-gradient(150deg,#5a1f36,#2a1a22 70%);border-radius:20px;padding:22px 18px;margin-top:16px}
+.fh .big{font-family:"Nanum Myeongjo",serif;font-size:clamp(44px,12vw,64px);line-height:1;color:var(--ac)}
+.fh h2{font-size:clamp(22px,5vw,28px);margin-top:6px}
+.fh p{margin:8px 0 14px}
+#aiSt{font-size:14px;margin:10px 0 0}#aiSt:empty{display:none}
+.rows{display:grid;gap:8px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sf);border-radius:14px;padding:12px 14px;text-align:left;min-height:60px;width:100%}
+.rw b{display:block;font-size:16px}
+.rw small{display:block;color:var(--mu);font-size:13px;line-height:1.4;margin-top:2px}
+.rw .miss{color:var(--ac)}
+.tag{flex:none;font-size:12px;border-radius:99px;padding:2px 9px;background:var(--sf2);color:var(--mu)}
+.tag.me{background:#284a30;color:var(--ok)}.tag.ai{background:#4a2a20;color:var(--ac)}
+#v-find h3{font-size:21px;margin:26px 0 10px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mu);margin-top:20px}
+.none{color:var(--mu);background:var(--sf);border-radius:14px;padding:14px;margin:0}
+</style>
+<section id="v-find" hidden>
+  <div class="fh"><div class="big" id="fn">0</div><h2 id="fh">지금 만들 수 있는 칵테일</h2><p class="mu" id="fs"></p></div>
+    <h3>지금 만들 수 있어요</h3><div class="rows" id="f0"></div>
+  <h3>하나만 더 있으면</h3><div class="rows" id="f1"></div>
+  <details><summary id="f2s">재료가 더 필요한 칵테일</summary><div class="rows" id="f2"></div></details>
+  <p class="mu" style="font-size:13px;margin-top:18px">클래식 칵테일 레시피는 표준 비율을 기준으로 정리한 것이에요. 취향에 맞게 조절하세요.</p>
+</section>
+</main>
+<div style="height:40px"></div>
+
+<style>
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.ov[hidden]{display:none}
+.sheet{background:var(--sf);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sh-top h2{font-size:26px}
+.x{background:var(--sf2);width:44px;padding:0;font-size:20px;flex:none}
+label{display:block;font-size:14px;color:var(--mu);margin:14px 0 6px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid #4a3340;border-radius:12px;padding:11px 12px;min-height:46px}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pick{display:block;position:relative;border:1.5px dashed #5a4050;border-radius:16px;overflow:hidden;cursor:pointer;background:var(--bg);text-align:center;color:var(--mu);margin-top:4px}
+.pick img{display:block;width:100%;max-height:320px;object-fit:cover}
+.pick .hint{padding:28px 12px}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.lrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+.srow{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px;align-items:start}
+.srow i{font-style:normal;color:var(--ac);font-weight:700;padding-top:12px;text-align:center}
+.rm{padding:0;background:var(--bg);color:var(--mu)}
+.add{background:none;color:var(--ac);padding:0 4px;font-weight:600}
+.qr{display:grid;gap:6px;margin-top:6px}.qr:empty{display:none}
+.qi{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--bg);border:1px solid #4a3340;padding:8px 14px}.qi small{color:var(--mu);font-size:13px;flex:none}
+.link{display:inline-flex;align-items:center;min-height:44px;color:var(--ac);font-size:15px;margin-top:4px}
+.acts{display:flex;gap:8px;margin-top:22px}
+.acts .pri{flex:1}
+.danger{background:#7a1f2b;color:#fff}
+.hero{width:100%;border-radius:16px;display:block;max-height:440px;object-fit:cover;margin-bottom:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.tags span{background:var(--sf2);border-radius:99px;padding:4px 12px;font-size:13px}
+.ings{list-style:none;padding:0;margin:8px 0 0}
+.ings li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #3a2530}
+.ings li em{font-style:normal;font-size:12px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.y{background:#284a30;color:var(--ok)}.n{background:#4a2a20;color:var(--ac)}.o{background:#3a2530;color:var(--mu)}
+.steps{padding-left:22px;margin:8px 0 0}.steps li{margin:0 0 10px}
+h3{font-size:19px;margin-top:22px}
+.note{white-space:pre-wrap;color:var(--mu)}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const SPIRIT=[['위스키','#c8873a'],['진','#9fd3cb'],['보드카','#dfe3ea'],['럼','#a8572c'],['데킬라','#e6c96a'],['브랜디','#9c4a1e'],['리큐르','#d0466f'],['와인·샴페인','#8e2c48'],['비터스','#6e3426'],['기타','#9a8a92']];
+const PANTRY=[['과일','#f2b53a'],['주스','#f08a3c'],['시럽·설탕','#e9d7b5'],['탄산·믹서','#6ca0dc'],['허브·향신료','#7cc47f'],['유제품·계란','#f4efe6'],['기타 재료','#a99aa2'],['시럽·믹서','#6ca0dc']];
+const ALLC=SPIRIT.concat(PANTRY);
+const isP=c=>PANTRY.some(x=>x[0]===c);
+const GLASS=['','하이볼','락글라스','마티니','쿠페','콜린스','샷','와인잔','머그','기타'];
+const METH=['','빌드','쉐이크','스터','블렌드','기타'];
+const ALWAYS=['얼음','물','각얼음','크러쉬드아이스'];
+const SYN=[['설탕시럽','심플시럽','슈가시럽','시럽·설탕'],['설탕','각설탕','백설탕','흑설탕'],['탄산수','소다수','소다','클럽소다','플레인탄산수'],['토닉워터','토닉'],['진저비어','진저에일'],['콜라','코카콜라','펩시'],['라임','라임즙','라임주스','생라임'],['레몬','레몬즙','레몬주스','생레몬'],['오렌지','오렌지껍질','오렌지슬라이스'],['오렌지주스','오렌지쥬스'],['자몽주스','자몽쥬스','자몽'],['크랜베리주스','크랜베리'],['파인애플주스','파인애플'],['토마토주스','토마토'],['민트','민트잎','애플민트','스피어민트'],['앙고스투라','앙고스투라비터스','비터스'],['트리플섹','쿠앵트로','코인트로','오렌지리큐르','그랑마르니에'],['스위트베르무트','스위트버무스','로쏘베르무트','스위트베르뭇'],['드라이베르무트','드라이버무스','드라이베르뭇'],['캄파리'],['아페롤'],['커피리큐르','깔루아','칼루아'],['아마레또','디사론노'],['피치리큐르','피치트리','피치슈냅스'],['멜론리큐르','미도리'],['그레나딘','그레나딘시럽'],['코코넛크림','코코넛밀크','말리부'],['크림','생크림','휘핑크림','헤비크림'],['우유','밀크'],['계란흰자','달걀흰자','계란','달걀'],['에스프레소','커피','콜드브루'],['체리','마라스키노체리','칵테일체리'],['올리브','그린올리브'],['소금'],['샴페인','프로세코','스파클링와인','까바','와인·샴페인'],['화이트럼','럼','다크럼','골드럼','바카디','스파이스드럼'],['버번','위스키','버번위스키','라이위스키','스카치','스카치위스키','잭다니엘'],['진','드라이진','런던드라이진'],['데킬라','테킬라','메즈칼'],['보드카'],['브랜디','코냑','꼬냑']].map(g=>g.map(x=>x.replace(/\s+/g,'').toLowerCase()));
+const LIB=[
+['진토닉','하이볼','빌드',[['진','45ml'],['토닉워터','120ml'],['*라임','1조각']],['잔에 얼음을 가득 채운다','진을 붓고 토닉워터로 채운 뒤 가볍게 한 번 젓는다','라임을 짜 넣거나 올린다']],
+['모히토','하이볼','빌드',[['화이트럼','45ml'],['라임','1/2개'],['설탕시럽','20ml'],['민트','8~10잎'],['탄산수','채우기']],['잔에 라임 조각, 민트, 시럽을 넣고 살살 눌러 향을 낸다','얼음과 럼을 넣고 젓는다','탄산수로 채우고 민트로 장식한다']],
+['다이키리','쿠페','쉐이크',[['화이트럼','60ml'],['라임즙','25ml'],['설탕시럽','15ml']],['재료를 얼음과 함께 강하게 흔든다','차갑게 한 잔에 걸러 따른다']],
+['마가리타','쿠페','쉐이크',[['데킬라','50ml'],['트리플섹','20ml'],['라임즙','25ml'],['*소금','림']],['잔 테두리에 라임을 바르고 소금을 묻힌다','재료를 얼음과 흔들어 걸러 따른다']],
+['올드 패션드','락글라스','스터',[['버번','60ml'],['설탕시럽','7.5ml'],['앙고스투라','2대시'],['*오렌지','껍질']],['잔에 시럽과 비터스를 넣는다','큰 얼음과 위스키를 넣고 20초 정도 젓는다','오렌지 껍질 향을 뿌리고 올린다']],
+['네그로니','락글라스','스터',[['진','30ml'],['캄파리','30ml'],['스위트베르무트','30ml'],['*오렌지','껍질']],['얼음 넣은 잔에 재료를 모두 붓고 젓는다','오렌지 껍질로 장식한다']],
+['드라이 마티니','마티니','스터',[['진','60ml'],['드라이베르무트','10ml'],['*올리브','1~3알']],['믹싱글라스에 얼음과 재료를 넣고 차갑게 젓는다','차가운 잔에 걸러 따르고 올리브를 넣는다']],
+['맨해튼','쿠페','스터',[['버번','50ml'],['스위트베르무트','20ml'],['앙고스투라','2대시'],['*체리','1알']],['재료를 얼음과 함께 젓는다','잔에 걸러 따르고 체리를 넣는다']],
+['위스키 사워','락글라스','쉐이크',[['버번','50ml'],['레몬즙','25ml'],['설탕시럽','20ml'],['*계란흰자','1개분']],['계란흰자를 쓴다면 얼음 없이 먼저 흔든다','얼음을 넣고 다시 강하게 흔들어 걸러 따른다']],
+['하이볼','하이볼','빌드',[['위스키','45ml'],['탄산수','120ml'],['*레몬','껍질']],['잔에 얼음을 가득 채우고 위스키를 붓는다','탄산수를 얼음에 닿지 않게 천천히 붓고 한 번만 젓는다']],
+['모스코 뮬','머그','빌드',[['보드카','45ml'],['진저비어','120ml'],['라임즙','10ml']],['얼음 넣은 잔에 보드카와 라임즙을 넣는다','진저비어로 채우고 가볍게 젓는다']],
+['쿠바 리브레','하이볼','빌드',[['럼','45ml'],['콜라','120ml'],['라임','1조각']],['잔에 라임을 짜 넣고 얼음을 채운다','럼과 콜라를 붓고 젓는다']],
+['스크루드라이버','하이볼','빌드',[['보드카','45ml'],['오렌지주스','120ml']],['얼음 넣은 잔에 보드카와 오렌지주스를 붓고 젓는다']],
+['코스모폴리탄','마티니','쉐이크',[['보드카','40ml'],['트리플섹','15ml'],['크랜베리주스','30ml'],['라임즙','15ml']],['재료를 얼음과 흔든다','차가운 잔에 걸러 따른다']],
+['화이트 러시안','락글라스','빌드',[['보드카','40ml'],['커피리큐르','20ml'],['크림','30ml']],['얼음 넣은 잔에 보드카와 커피 리큐르를 붓는다','크림을 위에 살짝 띄운다']],
+['블랙 러시안','락글라스','빌드',[['보드카','50ml'],['커피리큐르','20ml']],['얼음 넣은 잔에 붓고 젓는다']],
+['에스프레소 마티니','마티니','쉐이크',[['보드카','45ml'],['커피리큐르','20ml'],['에스프레소','30ml'],['설탕시럽','10ml']],['식힌 에스프레소와 재료를 얼음과 아주 강하게 흔든다','걸러 따르면 위에 거품이 생긴다']],
+['톰 콜린스','콜린스','빌드',[['진','45ml'],['레몬즙','30ml'],['설탕시럽','15ml'],['탄산수','60ml']],['얼음 넣은 잔에 진, 레몬즙, 시럽을 넣고 젓는다','탄산수로 채운다']],
+['김렛','쿠페','쉐이크',[['진','60ml'],['라임즙','20ml'],['설탕시럽','15ml']],['재료를 얼음과 흔들어 걸러 따른다']],
+['아페롤 스프리츠','와인잔','빌드',[['아페롤','60ml'],['샴페인','90ml'],['탄산수','30ml'],['*오렌지','슬라이스']],['얼음 넣은 잔에 스파클링 와인, 아페롤, 탄산수 순으로 붓는다','오렌지 슬라이스를 넣는다']],
+['캄파리 소다','하이볼','빌드',[['캄파리','45ml'],['탄산수','120ml'],['*오렌지','슬라이스']],['얼음 넣은 잔에 캄파리를 붓고 탄산수로 채운다']],
+['데킬라 선라이즈','하이볼','빌드',[['데킬라','45ml'],['오렌지주스','90ml'],['그레나딘','15ml']],['얼음 넣은 잔에 데킬라와 오렌지주스를 넣고 젓는다','그레나딘을 천천히 부어 바닥에 가라앉힌다']],
+['팔로마','하이볼','빌드',[['데킬라','50ml'],['자몽주스','60ml'],['라임즙','10ml'],['설탕시럽','10ml'],['탄산수','60ml'],['*소금','림']],['얼음 넣은 잔에 탄산수를 뺀 재료를 넣고 젓는다','탄산수로 채운다']],
+['피냐 콜라다','하이볼','블렌드',[['화이트럼','50ml'],['파인애플주스','90ml'],['코코넛크림','30ml']],['재료를 얼음 한 컵과 함께 블렌더에 간다','잔에 따르고 파인애플로 장식한다']],
+['사이드카','쿠페','쉐이크',[['브랜디','50ml'],['트리플섹','20ml'],['레몬즙','20ml']],['재료를 얼음과 흔들어 걸러 따른다']],
+['아마레또 사워','락글라스','쉐이크',[['아마레또','45ml'],['레몬즙','25ml'],['설탕시럽','10ml'],['*계란흰자','1개분']],['재료를 흔든 뒤 얼음 넣은 잔에 따른다']],
+['잭 콕','하이볼','빌드',[['위스키','45ml'],['콜라','120ml'],['*레몬','1조각']],['얼음 넣은 잔에 위스키와 콜라를 붓고 젓는다']],
+['섹스 온 더 비치','하이볼','쉐이크',[['보드카','40ml'],['피치리큐르','20ml'],['오렌지주스','40ml'],['크랜베리주스','40ml']],['재료를 얼음과 흔든다','얼음 넣은 잔에 따른다']],
+['블러디 메리','하이볼','빌드',[['보드카','45ml'],['토마토주스','90ml'],['레몬즙','15ml'],['*소금','약간']],['얼음 넣은 잔에 재료를 넣고 젓는다','취향에 따라 후추, 타바스코를 더한다']],
+['깔루아 밀크','락글라스','빌드',[['커피리큐르','40ml'],['우유','120ml']],['얼음 넣은 잔에 커피 리큐르와 우유를 붓고 젓는다']],
+['미도리 사워','하이볼','빌드',[['멜론리큐르','40ml'],['레몬즙','20ml'],['설탕시럽','10ml'],['탄산수','60ml']],['얼음 넣은 잔에 탄산수를 뺀 재료를 넣고 젓는다','탄산수로 채운다']],
+['미모사','와인잔','빌드',[['샴페인','75ml'],['오렌지주스','75ml']],['차가운 잔에 오렌지주스를 붓고 스파클링 와인으로 채운다']],
+['진 피즈','하이볼','쉐이크',[['진','45ml'],['레몬즙','25ml'],['설탕시럽','15ml'],['탄산수','60ml']],['탄산수를 뺀 재료를 얼음과 흔든다','얼음 없는 잔에 따르고 탄산수로 채운다']],
+['다크 앤 스토미','하이볼','빌드',[['럼','45ml'],['진저비어','120ml'],['라임즙','10ml']],['얼음 넣은 잔에 럼과 라임즙을 넣는다','진저비어로 채운다']]
+].map(([name,glass,method,I,steps],k)=>({id:'c'+k,src:'lib',name,glass,method,steps,ings:I.map(([n,a])=>n[0]==='*'?{n:n.slice(1),a:'(선택) '+a}:{n,a})}));
+
+const $=s=>document.querySelector(s);
+const CS=[
+['탱커레이 런던 드라이 진','진',47.3,'tanqueray london dry'],['탱커레이 넘버 텐','진',47.3,'tanqueray no ten'],['봄베이 사파이어','진',40,'bombay sapphire'],['헨드릭스 진','진',41.4,'hendricks'],['고든스 런던 드라이 진','진',37.5,'gordons'],['비피터 런던 드라이 진','진',40,'beefeater'],['몽키 47','진',47,'monkey 47'],['로쿠 진','진',43,'roku'],['시타델 진','진',44,'citadelle'],['더 보태니스트','진',46,'the botanist'],['진 마레','진',42.7,'gin mare'],['시프스미스 런던 드라이 진','진',41.6,'sipsmith'],['에비에이션 진','진',42,'aviation'],['플리머스 진','진',41.2,'plymouth'],['엠프레스 1908 진','진',42.5,'empress'],
+['앱솔루트 보드카','보드카',40,'absolut'],['그레이구스','보드카',40,'grey goose'],['스미노프 레드','보드카',40,'smirnoff'],['벨베디어','보드카',40,'belvedere'],['시락','보드카',40,'ciroc'],['케텔 원','보드카',40,'ketel one'],['티토스 핸드메이드 보드카','보드카',40,'titos'],['스톨리치나야','보드카',40,'stolichnaya stoli'],['핀란디아','보드카',40,'finlandia'],['러시안 스탠다드','보드카',40,'russian standard'],
+['바카디 카르타 블랑카','럼',40,'bacardi carta blanca white'],['바카디 카르타 오로 (골드)','럼',40,'bacardi gold'],['하바나 클럽 3년','럼',40,'havana club 3'],['하바나 클럽 7년','럼',40,'havana club 7'],['캡틴 모건 스파이스드 골드','럼',35,'captain morgan spiced'],['마이어스 오리지널 다크','럼',40,'myers dark'],['디플로마티코 리세르바 엑스클루시바','럼',40,'diplomatico'],['론 자카파 23','럼',40,'zacapa'],['고슬링 블랙 씰','럼',40,'goslings black seal'],['플랜테이션 3 스타','럼',41.2,'plantation 3 stars'],['크라켄 블랙 스파이스드 럼','럼',40,'kraken'],['마운트 게이 이클립스','럼',40,'mount gay eclipse'],
+['호세 쿠엘보 에스페셜 실버','데킬라',38,'jose cuervo silver'],['호세 쿠엘보 에스페셜 골드','데킬라',38,'jose cuervo gold'],['패트론 실버','데킬라',40,'patron silver'],['돈 훌리오 블랑코','데킬라',38,'don julio blanco'],['올메카 블랑코','데킬라',38,'olmeca'],['1800 실버','데킬라',38,'1800 silver'],['카사미고스 블랑코','데킬라',40,'casamigos'],['에스폴론 블랑코','데킬라',40,'espolon'],['사우자 실버','데킬라',38,'sauza'],
+['짐빔 화이트','위스키',40,'jim beam bourbon'],['메이커스 마크','위스키',45,'makers mark bourbon'],['버팔로 트레이스','위스키',45,'buffalo trace bourbon'],['와일드 터키 101','위스키',50.5,'wild turkey bourbon'],['와일드 터키 81','위스키',40.5,'wild turkey bourbon'],['와일드 터키 101 라이','위스키',50.5,'wild turkey rye'],['우드포드 리저브','위스키',43.2,'woodford reserve bourbon'],['포 로지스 버번','위스키',40,'four roses bourbon'],['불렛 버번','위스키',45,'bulleit bourbon'],['불렛 라이','위스키',45,'bulleit rye'],['에반 윌리엄스 블랙','위스키',43,'evan williams bourbon'],['놉 크릭 9년','위스키',50,'knob creek bourbon'],['잭 다니엘 올드 넘버 7','위스키',40,'jack daniels'],['젠틀맨 잭','위스키',40,'gentleman jack daniels'],['잭 다니엘 테네시 허니','위스키',35,'jack daniels honey'],['크라운 로얄','위스키',40,'crown royal canadian'],['캐나디안 클럽','위스키',40,'canadian club'],['제임슨','위스키',40,'jameson irish'],['부쉬밀 오리지널','위스키',40,'bushmills irish'],['툴라모어 듀','위스키',40,'tullamore dew irish'],
+['조니워커 레드 라벨','위스키',40,'johnnie walker red scotch'],['조니워커 블랙 라벨 12년','위스키',40,'johnnie walker black scotch'],['조니워커 그린 라벨 15년','위스키',43,'johnnie walker green'],['조니워커 블루 라벨','위스키',40,'johnnie walker blue'],['발렌타인 파이니스트','위스키',40,'ballantines'],['발렌타인 17년','위스키',40,'ballantines 17'],['시바스 리갈 12년','위스키',40,'chivas regal'],['로얄 살루트 21년','위스키',40,'royal salute'],['듀어스 화이트 라벨','위스키',40,'dewars'],['몽키 숄더','위스키',40,'monkey shoulder'],['글렌피딕 12년','위스키',40,'glenfiddich'],['글렌리벳 12년','위스키',40,'glenlivet'],['맥캘란 12년 더블 캐스크','위스키',40,'macallan'],['발베니 12년 더블우드','위스키',40,'balvenie'],['라프로익 10년','위스키',40,'laphroaig'],['탈리스커 10년','위스키',45.8,'talisker'],['아드벡 10년','위스키',46,'ardbeg'],['라가불린 16년','위스키',43,'lagavulin'],['글렌모렌지 오리지널','위스키',40,'glenmorangie'],
+['산토리 가쿠빈','위스키',40,'suntory kakubin'],['산토리 토키','위스키',43,'suntory toki'],['히비키 재패니즈 하모니','위스키',43,'hibiki'],['야마자키 12년','위스키',43,'yamazaki'],['니카 프롬 더 배럴','위스키',51.4,'nikka from the barrel'],
+['헤네시 VS','브랜디',40,'hennessy cognac'],['레미 마르탱 VSOP','브랜디',40,'remy martin cognac'],['마르텔 VS','브랜디',40,'martell cognac'],['쿠르브와지에 VS','브랜디',40,'courvoisier cognac'],
+['쿠앵트로','리큐르',40,'cointreau triple sec'],['그랑 마르니에','리큐르',40,'grand marnier'],['캄파리','리큐르',25,'campari'],['아페롤','리큐르',11,'aperol'],['깔루아','리큐르',16,'kahlua coffee'],['베일리스 오리지널','리큐르',17,'baileys'],['디사론노 아마레또','리큐르',28,'disaronno amaretto'],['말리부','리큐르',21,'malibu coconut'],['예거마이스터','리큐르',35,'jagermeister'],['미도리 멜론 리큐르','리큐르',20,'midori melon'],['피치트리','리큐르',20,'peachtree peach schnapps'],['샤르트뢰즈 그린','리큐르',55,'chartreuse green'],['베네딕틴 D.O.M.','리큐르',40,'benedictine'],['룩사르도 마라스키노','리큐르',32,'luxardo maraschino'],['생제르맹','리큐르',20,'st germain elderflower'],['드람뷰이','리큐르',40,'drambuie'],['페르넷 브랑카','리큐르',39,'fernet branca'],['아마로 몬테네그로','리큐르',23,'amaro montenegro'],['볼스 블루 큐라소','리큐르',21,'bols blue curacao'],['갈리아노','리큐르',30,'galliano'],
+['마티니 로쏘','와인·샴페인',15,'martini rosso sweet vermouth 스위트베르무트'],['마티니 엑스트라 드라이','와인·샴페인',15,'martini extra dry vermouth 드라이베르무트'],['마티니 비앙코','와인·샴페인',15,'martini bianco vermouth'],['친자노 로쏘','와인·샴페인',15,'cinzano rosso vermouth 스위트베르무트'],['노일리 프랏 오리지널 드라이','와인·샴페인',18,'noilly prat dry vermouth 드라이베르무트'],['카르파노 안티카 포뮬라','와인·샴페인',16.5,'carpano antica vermouth 스위트베르무트'],['돌린 드라이','와인·샴페인',17.5,'dolin dry vermouth 드라이베르무트'],['모엣 샹동 임페리얼 브뤼','와인·샴페인',12,'moet chandon champagne 샴페인'],['뵈브 클리코 옐로우 라벨','와인·샴페인',12,'veuve clicquot champagne 샴페인'],['마르티니 프로세코','와인·샴페인',11,'martini prosecco 샴페인'],
+['앙고스투라 아로마틱 비터스','비터스',44.7,'angostura bitters'],['앙고스투라 오렌지 비터스','비터스',28,'angostura orange bitters'],['페이쇼드 비터스','비터스',35,'peychauds bitters'],
+['화요 25','기타',25,'hwayo soju'],['화요 41','기타',41,'hwayo soju'],['일품진로','기타',25,'ilpum jinro soju'],['참이슬','기타','','chamisul soju'],['처음처럼','기타','','soju']
+];
+const CP=[['라임','과일'],['레몬','과일'],['오렌지','과일'],['자몽','과일'],['파인애플','과일'],['딸기','과일'],['체리','과일'],['올리브','기타 재료'],['라임즙','주스'],['레몬즙','주스'],['오렌지주스','주스'],['자몽주스','주스'],['크랜베리주스','주스'],['파인애플주스','주스'],['토마토주스','주스'],['설탕시럽','시럽·설탕'],['그레나딘 시럽','시럽·설탕'],['꿀','시럽·설탕'],['설탕','시럽·설탕'],['코코넛크림','시럽·설탕'],['탄산수','탄산·믹서'],['토닉워터','탄산·믹서'],['진저에일','탄산·믹서'],['진저비어','탄산·믹서'],['콜라','탄산·믹서'],['사이다','탄산·믹서'],['에스프레소','기타 재료'],['민트','허브·향신료'],['로즈마리','허브·향신료'],['시나몬 스틱','허브·향신료'],['소금','허브·향신료'],['후추','허브·향신료'],['우유','유제품·계란'],['생크림','유제품·계란'],['계란','유제품·계란']];
+let CL=[];
+function qSearch(){
+  const v=norm($('#q').value),out=$('#qr');
+  if(!v){out.innerHTML='';return}
+  const p=CL===CP;
+  const hits=CL.map((x,i)=>[x,i]).filter(([x])=>norm(x[0]).includes(v)||(x[3]&&norm(x[3]).includes(v))||(!p&&norm(x[1])===v)).slice(0,8);
+  out.innerHTML=hits.length?hits.map(([x,i])=>`<button type="button" class="qi" data-act="pickc" data-i="${i}"><span>${esc(x[0])}</span><small>${esc(x[1])}${x[2]?' · '+x[2]+'%':''}</small></button>`).join(''):`<p class="mu" style="margin:4px 0;font-size:14px">목록에 없어요. 아래에 직접 입력하세요.</p>`;
+}
+function pickC(i){
+  const x=CL[i];if(!x)return;
+  $('#bn').value=x[0];$('#bc').value=x[1];if($('#ba'))$('#ba').value=x[2]===undefined?'':x[2];
+  $('#q').value='';$('#qr').innerHTML='';
+  $('#bn').dispatchEvent(new Event('input'));$('#bc').dispatchEvent(new Event('change'));
+}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const col=c=>(ALLC.find(x=>x[0]===c)||SPIRIT[9])[1];
+const PH=new Map();const img=id=>PH.get(id)||'';
+let items=[],recipes=[],aiRecs=[],db=null,assets=null,B='',R='',cat='',onlyAll=false,pend=null,dropPhoto=false,armed=null,draft=null;
+const spirits=()=>items.filter(b=>!isP(b.cat)),pantry=()=>items.filter(b=>isP(b.cat));
+
+const alias=s=>{s=norm(s);const out=new Set([s]);let g=SYN.filter(x=>x.includes(s));if(!g.length&&s.length>=2)g=SYN.filter(x=>x.some(m=>m.length>=2&&s.includes(m)));g.forEach(x=>x.forEach(m=>out.add(m)));return out};
+const itemKeys=b=>{const k=alias(b.name);if(!isP(b.cat))k.add(norm(b.cat));return k};
+const opt=i=>/선택|가니시/.test(i.a||'');
+function has(n){
+  n=norm(n);if(!n)return true;if(ALWAYS.includes(n))return true;
+  const A=alias(n);
+  return items.some(b=>{const bn=norm(b.name);if(bn.length>=2&&n.length>=2&&(bn.includes(n)||n.includes(bn)))return true;for(const k of itemKeys(b))if(A.has(k))return true;return false});
+}
+const req=r=>(r.ings||[]).filter(i=>norm(i.n)&&!opt(i));
+const missing=r=>req(r).filter(i=>!has(i.n)).map(i=>i.n);
+const score=r=>{const L=req(r);return [L.length-missing(r).length,L.length]};
+
+const st=t=>{$('#st').textContent=t||''};
+const bottleSvg=(c,label)=>`<svg viewBox="0 0 60 120" aria-hidden="true"><path d="M25 3h10v6h-10z" fill="#222"/><path d="M24 9h12v24c0 6 14 10 14 22v57a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V55c0-12 14-16 14-22z" fill="${c}" fill-opacity=".9"/><path d="M14 58c1-6 6-9 9-11" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>${label?`<rect x="14" y="68" width="32" height="26" rx="2" fill="#f6ecf0" fill-opacity=".9"/><text x="30" y="85" font-size="9" text-anchor="middle" fill="#2a1a22" font-family="sans-serif">${esc(label.slice(0,4))}</text>`:''}</svg>`;
+const glassSvg=`<svg viewBox="0 0 100 120" aria-hidden="true"><path d="M10 10h80L52 60v44h18v6H30v-6h18V60z" fill="none" stroke="#ff8a65" stroke-width="4" stroke-linejoin="round"/><path d="M22 22h56L50 50z" fill="#ff8a65" fill-opacity=".35"/><circle cx="70" cy="18" r="8" fill="none" stroke="#a6e3b0" stroke-width="3"/></svg>`;
+
+function counts(){$('#cnt').textContent=`술 ${spirits().length}병 · 재료 ${pantry().length}가지 · 칵테일 ${recipes.length}잔`}
+
+function renderShelf(){
+  counts();
+  const S=spirits(),used=SPIRIT.filter(c=>S.some(b=>b.cat===c[0]));
+  if(cat&&!used.some(c=>c[0]===cat))cat='';
+  $('#cats').innerHTML=[['','전체']].concat(used.map(c=>[c[0],c[0]])).map(([v,t])=>`<button class="chip" data-cat="${esc(v)}" aria-pressed="${cat===v}">${esc(t)}</button>`).join('');
+  const el=$('#shelf');
+  const L=S.filter(b=>!cat||b.cat===cat).sort((a,b)=>SPIRIT.findIndex(c=>c[0]===a.cat)-SPIRIT.findIndex(c=>c[0]===b.cat)||String(a.name).localeCompare(b.name,'ko'));
+  const per=Math.max(3,Math.floor((el.clientWidth-24)/90));
+  if(!L.length){
+    el.innerHTML=`<div class="row ghost" style="grid-template-columns:repeat(${per},minmax(0,1fr))">${SPIRIT.slice(0,per).map(c=>`<div class="btl">${bottleSvg(c[1])}</div>`).join('')}</div><div class="ledge"></div><div class="empty"><h2 style="font-size:24px">진열장이 비어 있어요</h2><p class="mu">가지고 있거나 갖고 싶은 술을 사진과 함께 올려 보세요.</p><button class="pri" data-act="newb">첫 술 진열하기</button></div>`;
+  }else{
+    let h='';
+    for(let i=0;i<L.length;i+=per)h+=`<div class="row" style="grid-template-columns:repeat(${per},minmax(0,1fr))">`+L.slice(i,i+per).map(b=>`<button class="btl" data-b="${esc(b.id)}" aria-label="${esc(b.name)}">${b.photo?`<img class="ph" src="${img(b.photo)}" alt="" loading="lazy">`:bottleSvg(col(b.cat),b.name)}<span>${esc(b.name)}</span></button>`).join('')+`</div><div class="ledge"></div>`;
+    el.innerHTML=h;
+  }
+  const P=pantry();
+  $('#pantry').innerHTML=P.length?PANTRY.filter(c=>P.some(b=>b.cat===c[0])).map(c=>`<div class="pg"><h4>${esc(c[0])}</h4><div class="pw">${P.filter(b=>b.cat===c[0]).sort((a,b)=>String(a.name).localeCompare(b.name,'ko')).map(b=>`<button class="pi" data-b="${esc(b.id)}">${b.photo?`<img class="dot" src="${img(b.photo)}" alt="">`:`<span class="dot" style="background:${c[1]}"></span>`}${esc(b.name)}</button>`).join('')}</div></div>`).join(''):`<div class="empty" style="padding:8px"><p class="mu">라임, 레몬, 설탕시럽, 탄산수, 민트처럼 칵테일에 넣는 재료를 담아 두면 찾기 탭에서 만들 수 있는 칵테일을 알려 줘요.</p><button class="pri" data-act="newp">재료 담기</button></div>`;
+}
+function renderList(){
+  counts();
+  let L=[...recipes].sort((a,b)=>(b.at||0)-(a.at||0));
+  if(onlyAll)L=L.filter(r=>{const[a,t]=score(r);return t&&a===t});
+  $('#list').innerHTML=L.length?L.map(r=>{const[a,t]=score(r);return `<button class="card" data-r="${esc(r.id)}">${r.photo?`<img class="im" src="${img(r.photo)}" alt="" loading="lazy">`:`<div class="noim">${glassSvg}</div>`}<b>${esc(r.name)}</b><small class="${t&&a===t?'all':''}">${t?`재료 ${a}/${t} 보유`:'재료 미입력'}</small></button>`}).join(''):`<div class="empty" style="grid-column:1/-1;background:var(--sf);border-radius:18px;padding:30px 16px"><div style="width:90px;margin:0 auto">${glassSvg}</div><h2 style="font-size:24px;margin-top:10px">${recipes.length?'재료가 다 갖춰진 칵테일이 없어요':'첫 칵테일을 기록해 보세요'}</h2><p class="mu">직접 찍은 사진, 재료, 만드는 법을 한곳에 남겨요. 찾기 탭의 클래식 레시피를 가져와 수정해도 돼요.</p>${recipes.length?'':'<button class="pri" data-act="newr">칵테일 등록</button>'}</div>`;
+}
+function cands(){
+  const mine=new Set(recipes.map(r=>norm(r.name)));
+  return recipes.map(r=>({...r,src:'mine'})).concat(LIB.filter(r=>!mine.has(norm(r.name))));
+}
+const tagOf=r=>r.src==='mine'?'<span class="tag me">내 레시피</span>':r.src==='ai'?'<span class="tag ai">Claude</span>':'<span class="tag">클래식</span>';
+function rowF(r){const m=missing(r);return `<button class="rw" data-f="${esc(r.id)}"><span><b>${esc(r.name)}</b><small${m.length?' class="miss"':''}>${m.length?'부족: '+esc(m.join(', ')):esc(req(r).map(i=>i.n).join(' · '))}</small></span>${tagOf(r)}</button>`}
+function renderFind(){
+  const C=cands().filter(r=>req(r).length),z=[],o=[],t=[];
+  C.forEach(r=>{const m=missing(r).length;(m===0?z:m===1?o:t).push(r)});
+  t.sort((a,b)=>missing(a).length-missing(b).length);
+  $('#fn').textContent=z.length;
+  $('#fs').textContent=items.length?`진열장의 술 ${spirits().length}병과 재료 ${pantry().length}가지로 계산했어요. 얼음과 물은 있다고 봐요.`:'내 바에 술과 재료를 담으면 여기서 만들 수 있는 칵테일을 골라 드려요.';
+  $('#f0').innerHTML=z.map(rowF).join('')||'<p class="none">아직 없어요. 하나만 더 있으면 되는 칵테일부터 확인해 보세요.</p>';
+  $('#f1').innerHTML=o.map(rowF).join('')||'<p class="none">해당하는 칵테일이 없어요.</p>';
+  $('#f2s').textContent=`재료가 더 필요한 칵테일 (${t.length})`;
+  $('#f2').innerHTML=t.map(rowF).join('');
+}
+function render(){renderShelf();renderList();if(!$('#v-find').hidden)renderFind()}
+
+const V=['shelf','cocktails','find'];
+function tab(t){
+  if(!V.includes(t))t='shelf';
+  V.forEach(v=>{$('#v-'+v).hidden=v!==t;$('#t-'+v).setAttribute('aria-selected',v===t)});
+  if(t==='shelf')renderShelf();if(t==='find')renderFind();
+}
+V.forEach(v=>$('#t-'+v).onclick=()=>{location.hash=v;tab(v)});
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+
+const ov=$('#ov'),sh=$('#sheet');
+function open(html){pend=null;dropPhoto=false;armed=null;sh.innerHTML=html;ov.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden'}
+function close(){ov.hidden=true;sh.innerHTML='';document.body.style.overflow='';if(pend)URL.revokeObjectURL(pend.url);pend=null}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+const head=t=>`<div class="sh-top"><h2>${t}</h2><button class="x" data-act="close" aria-label="닫기">×</button></div>`;
+const picker=(id,word)=>`<div class="pick" id="pick">${id?`<img src="${img(id)}" alt="">`:`<div class="hint">${word} 사진 찍기 또는 앨범에서 고르기</div>`}<input type="file" accept="image/*" id="file" aria-label="사진 선택"></div>${id?'<button type="button" class="add" data-act="nophoto">사진 빼기</button>':''}`;
+
+function itemView(b){
+  const p=isP(b.cat),n=norm(b.name);
+  const u=cands().filter(r=>req(r).some(i=>{const A=alias(i.n);for(const k of itemKeys(b))if(A.has(k))return true;const x=norm(i.n);return x.length>=2&&n.length>=2&&(n.includes(x)||x.includes(n))}));
+  open(head(esc(b.name))+`${b.photo?`<img class="hero" src="${img(b.photo)}" alt="">`:p?'':`<div style="width:90px;margin:0 auto 10px">${bottleSvg(col(b.cat),b.name)}</div>`}
+  <div class="tags"><span>${esc(b.cat)}</span>${b.abv?`<span>${esc(b.abv)}%</span>`:''}</div>
+  ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
+  ${u.length?`<h3>이걸로 만드는 칵테일</h3><div class="rows" style="margin-top:8px">${u.slice(0,12).map(rowF).join('')}</div>`:''}
+  <div class="acts"><button class="pri" data-act="editb" data-id="${esc(b.id)}">수정</button><button data-act="delb" data-id="${esc(b.id)}">${p?'다 썼어요 (삭제)':'삭제'}</button></div>`);
+}
+function itemForm(b,pant){
+  b=b||{};const p=b.cat?isP(b.cat):!!pant;
+  const og=(lab,L,sel)=>`<optgroup label="${lab}">${L.filter(c=>c[0]!=='시럽·믹서'||sel==='시럽·믹서').map(c=>`<option ${c[0]===sel?'selected':''}>${c[0]}</option>`).join('')}</optgroup>`;
+  const sel=b.cat||(p?'과일':'위스키');
+  open(head(b.id?'수정':p?'재료함에 추가':'진열장에 술 추가')+`<form id="f" data-kind="b" data-id="${esc(b.id||'')}">
+  ${b.id?'':`<label for="q">${p?'재료 검색':'술 검색'}</label><input id="q" type="search" placeholder="${p?'예: 라임, 토닉워터':'예: 탱커레이, 헨드릭스, 맥캘란'}" autocomplete="off"><div id="qr" class="qr"></div><p class="mu" style="font-size:13px;margin:6px 0 0">고르면 이름${p?'과 종류가':', 종류, 도수가'} 자동으로 채워져요. 도수는 대표값이라 병에 적힌 값과 다르면 고쳐 주세요.</p>`}
+  <label>사진</label>${picker(b.photo,p?'재료':'병')}
+  <label for="bn">이름</label><input id="bn" required placeholder="${p?'예: 라임, 설탕시럽, 탄산수':'예: 탱커레이 넘버 텐'}" value="${esc(b.name||'')}" autocomplete="off">
+  <a class="link" id="ds" href="#" target="_blank" rel="noopener">데일리샷에서 이 술 찾아보기 ↗</a>
+  <div class="two"><div><label for="bc">종류</label><select id="bc">${og('술',SPIRIT,sel)+og('재료',PANTRY,sel)}</select></div>
+  <div id="abvw"><label for="ba">도수(%)</label><input id="ba" inputmode="decimal" placeholder="47.3" value="${esc(b.abv||'')}"></div></div>
+  <label for="bt">메모</label><textarea id="bt" placeholder="${p?'구매일, 남은 양':'구매처, 가격, 맛 메모'}">${esc(b.note||'')}</textarea>
+  <div class="acts"><button class="pri" type="submit">${b.id?'저장':p?'담기':'진열하기'}</button></div></form>`);
+  const upd=()=>{const sp=!isP($('#bc').value);$('#ds').hidden=!sp;$('#abvw').style.visibility=sp?'visible':'hidden';$('#ds').href='https://www.google.com/search?q='+encodeURIComponent('데일리샷 '+($('#bn').value||''))};
+  $('#bn').addEventListener('input',upd);$('#bc').addEventListener('change',upd);upd();
+  CL=p?CP:CS;if($('#q')){$('#q').addEventListener('input',qSearch);}
+}
+function ingRow(i={}){return `<div class="lrow"><input class="in" list="bl" placeholder="재료 (예: 진)" value="${esc(i.n||'')}"><input class="ia" placeholder="45ml" value="${esc(i.a||'')}"><button type="button" class="rm" data-act="rm" aria-label="삭제">×</button></div>`}
+function stepRow(s=''){return `<div class="srow"><i></i><textarea class="st" rows="2" placeholder="만드는 방법을 한 단계씩">${esc(s)}</textarea><button type="button" class="rm" data-act="rm" aria-label="삭제">×</button></div>`}
+function renum(){sh.querySelectorAll('.srow i').forEach((e,k)=>e.textContent=k+1)}
+function recipeForm(r){
+  r=r||{};
+  const I=(r.ings&&r.ings.length)?r.ings:[{},{},{}],S=(r.steps&&r.steps.length)?r.steps:[''];
+  open(head(r.id?'칵테일 수정':'칵테일 등록')+`<form id="f" data-kind="r" data-id="${esc(r.id||'')}">
+  ${picker(r.photo,'칵테일')}
+  <label for="rn">칵테일 이름</label><input id="rn" required placeholder="예: 진토닉" value="${esc(r.name||'')}" autocomplete="off">
+  <div class="two"><div><label for="rg">잔</label><select id="rg">${GLASS.map(g=>`<option value="${g}" ${g===(r.glass||'')?'selected':''}>${g||'선택 안 함'}</option>`).join('')}</select></div>
+  <div><label for="rm">기법</label><select id="rm">${METH.map(g=>`<option value="${g}" ${g===(r.method||'')?'selected':''}>${g||'선택 안 함'}</option>`).join('')}</select></div></div>
+  <label>재료 <span style="font-size:12px">(양에 '선택'이나 '가니시'를 쓰면 없어도 되는 재료로 봐요)</span></label><datalist id="bl">${[...new Set(items.map(b=>b.name).concat(SPIRIT.map(c=>c[0])))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div id="ings">${I.map(ingRow).join('')}</div><button type="button" class="add" data-act="addi">+ 재료 추가</button>
+  <label>만드는 방법</label><div id="steps">${S.map(stepRow).join('')}</div><button type="button" class="add" data-act="adds">+ 단계 추가</button>
+  <label for="rt">메모</label><textarea id="rt" placeholder="가니시, 맛 평가, 다음엔 바꿔볼 점">${esc(r.note||'')}</textarea>
+  <div class="acts"><button class="pri" type="submit">${r.id?'저장':'등록하기'}</button></div></form>`);
+  renum();
+}
+function recipeView(r){
+  const[a,t]=score(r),mine=r.src==='mine'||recipes.some(x=>x.id===r.id);
+  open(head(esc(r.name))+`${r.photo?`<img class="hero" src="${img(r.photo)}" alt="">`:''}
+  <div class="tags">${r.glass?`<span>${esc(r.glass)}</span>`:''}${r.method?`<span>${esc(r.method)}</span>`:''}${t?`<span>재료 ${a}/${t} 보유</span>`:''}</div>
+  ${r.why?`<p class="note">${esc(r.why)}</p>`:''}
+  ${(r.ings||[]).length?`<h3>재료</h3><ul class="ings">${r.ings.filter(i=>norm(i.n)).map(i=>{const h=has(i.n),o=opt(i);return `<li><span>${esc(i.n)}<em class="${h?'y':o?'o':'n'}">${h?'있음':o?'없어도 돼요':'없음'}</em></span><b>${esc(i.a)}</b></li>`}).join('')}</ul>`:''}
+  ${(r.steps||[]).filter(s=>String(s).trim()).length?`<h3>만드는 방법</h3><ol class="steps">${r.steps.filter(s=>String(s).trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+  ${r.note?`<h3>메모</h3><p class="note">${esc(r.note)}</p>`:''}
+  <div class="acts">${mine?`<button class="pri" data-act="editr" data-id="${esc(r.id)}">수정</button><button data-act="delr" data-id="${esc(r.id)}">삭제</button>`:`<button class="pri" data-act="adopt" data-id="${esc(r.id)}">내 칵테일로 저장</button>`}</div>`);
+}
+
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('변환 실패')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 읽지 못했어요'))};im.src=u})}
+
+sh.addEventListener('change',async e=>{
+  if(e.target.id!=='file'||!e.target.files[0])return;
+  try{const b=await shrink(e.target.files[0]);if(pend)URL.revokeObjectURL(pend.url);pend={blob:b,url:URL.createObjectURL(b)};dropPhoto=false;
+    const p=$('#pick');p.querySelector('.hint')?.remove();let i=p.querySelector('img');if(!i){i=document.createElement('img');p.prepend(i)}i.src=pend.url;i.alt='';
+    if(!assets)st('사진 저장 기능을 쓸 수 없어 사진은 저장되지 않아요.');
+  }catch(err){st(err.message)}
+});
+
+async function putPhoto(old){
+  if(pend&&assets){const r=await assets.upload(pend.blob);if(old)assets.delete(old).catch(()=>{});return r.id}
+  if(dropPhoto){if(old&&assets)assets.delete(old).catch(()=>{});return ''}
+  return old||'';
+}
+async function save(kind,obj){
+  const arr=kind==='b'?items:recipes,k=arr.findIndex(x=>x.id===obj.id);
+  if(k>=0)arr[k]=obj;else arr.push(obj);render();
+  if(db){const{id,...d}=obj;try{await db.doc((kind==='b'?B:R)+'/'+id).set(d)}catch(e){st('저장하지 못했어요: '+(e.message||e))}}
+}
+async function remove(kind,id){
+  const arr=kind==='b'?items:recipes,o=arr.find(x=>x.id===id);
+  if(kind==='b')items=items.filter(x=>x.id!==id);else recipes=recipes.filter(x=>x.id!==id);
+  render();close();
+  if(o&&o.photo&&assets)assets.delete(o.photo).catch(()=>{});
+  if(db){try{await db.doc((kind==='b'?B:R)+'/'+id).delete()}catch(e){st('삭제하지 못했어요: '+(e.message||e))}}
+}
+
+sh.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,btn=f.querySelector('[type=submit]'),kind=f.dataset.kind,id=f.dataset.id||nid();
+  const prev=(kind==='b'?items:recipes).find(x=>x.id===id)||{};
+  btn.disabled=true;btn.textContent='저장 중…';
+  try{
+    const photo=await putPhoto(prev.photo);
+    if(kind==='b'){const c=$('#bc').value;await save('b',{id,name:$('#bn').value.trim(),cat:c,abv:isP(c)?'':$('#ba').value.trim(),note:$('#bt').value.trim(),photo,at:prev.at||Date.now()})}
+    else await save('r',{id,name:$('#rn').value.trim(),glass:$('#rg').value,method:$('#rm').value,
+      ings:[...sh.querySelectorAll('.lrow')].map(r=>({n:r.querySelector('.in').value.trim(),a:r.querySelector('.ia').value.trim()})).filter(i=>i.n||i.a),
+      steps:[...sh.querySelectorAll('.st')].map(t=>t.value.trim()).filter(Boolean),note:$('#rt').value.trim(),photo,at:prev.at||Date.now()});
+    close();if(kind==='r'){location.hash='cocktails';tab('cocktails')}
+  }catch(err){btn.disabled=false;btn.textContent='다시 시도';st('사진을 올리지 못했어요: '+(err.message||err))}
+});
+
+const findAny=id=>recipes.find(x=>x.id===id)||LIB.find(x=>x.id===id)||aiRecs.find(x=>x.id===id);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-b],[data-r],[data-f],[data-cat]');if(!t)return;
+  if(t.dataset.b){const b=items.find(x=>x.id===t.dataset.b);if(b)itemView(b);return}
+  if(t.dataset.r||t.dataset.f){const r=findAny(t.dataset.r||t.dataset.f);if(r)recipeView(r);return}
+  if(t.dataset.cat!==undefined){cat=t.dataset.cat;renderShelf();return}
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==='close')close();
+  else if(a==='newb')itemForm(null,false);
+  else if(a==='newp')itemForm(null,true);
+  else if(a==='pickc')pickC(+t.dataset.i);
+  else if(a==='newr')recipeForm();
+  else if(a==='editb')itemForm(items.find(x=>x.id===id));
+  else if(a==='editr')recipeForm(recipes.find(x=>x.id===id));
+  else if(a==='adopt'){const r=findAny(id);if(r)recipeForm({name:r.name,glass:r.glass,method:r.method,ings:r.ings.map(i=>({...i})),steps:[...r.steps],note:r.why||''})}
+  else if(a==='addi'){$('#ings').insertAdjacentHTML('beforeend',ingRow());$('#ings').lastElementChild.querySelector('input').focus()}
+  else if(a==='adds'){$('#steps').insertAdjacentHTML('beforeend',stepRow());renum();$('#steps').lastElementChild.querySelector('textarea').focus()}
+  else if(a==='rm'){t.parentElement.remove();renum()}
+  else if(a==='nophoto'){dropPhoto=true;if(pend)URL.revokeObjectURL(pend.url);pend=null;$('#pick').innerHTML='<div class="hint">사진 찍기 또는 앨범에서 고르기</div><input type="file" accept="image/*" id="file" aria-label="사진 선택">';t.remove()}
+  else if(a==='delb'||a==='delr'){if(armed===t){remove(a==='delb'?'b':'r',id)}else{armed=t;t.classList.add('danger');t.textContent='한 번 더 누르면 삭제'}}
+});
+$('#canmake').onclick=e=>{onlyAll=!onlyAll;e.currentTarget.setAttribute('aria-pressed',onlyAll);renderList()};
+
+
+const ro=new ResizeObserver(()=>{if(!$('#v-shelf').hidden)renderShelf()});ro.observe($('#shelf'));
+tab(location.hash.slice(1));render();
+
+const IDB=new Promise((ok,no)=>{const q=indexedDB.open('homebar',1);q.onupgradeneeded=()=>{const d=q.result;['items','recipes','photos'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const tx=(store,mode,fn)=>IDB.then(d=>new Promise((ok,no)=>{const t=d.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)}));
+const all=store=>tx(store,'readonly',o=>o.getAll());
+db={doc:p=>{const[store,id]=p.split('/');return{set:d=>tx(store,'readwrite',o=>o.put({...d,id})),delete:()=>tx(store,'readwrite',o=>o.delete(id))}}};
+B='items';R='recipes';
+assets={upload:async blob=>{const id='p'+nid();await tx('photos','readwrite',o=>o.put({id,blob}));PH.set(id,URL.createObjectURL(blob));return{id}},delete:async id=>{await tx('photos','readwrite',o=>o.delete(id));const u=PH.get(id);if(u)URL.revokeObjectURL(u);PH.delete(id)}};
+async function load(){
+  const[P,I,Rc]=await Promise.all([all('photos'),all('items'),all('recipes')]);
+  PH.forEach(u=>URL.revokeObjectURL(u));PH.clear();P.forEach(p=>PH.set(p.id,URL.createObjectURL(p.blob)));
+  items=I;recipes=Rc;render();
+}
+load().catch(e=>st('저장소를 열지 못했어요: '+(e&&e.message||e)+' (개인정보 보호 브라우징에서는 저장되지 않아요)'));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const toData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+function backupView(){
+  open(head('백업')+`<p class="mu">데이터는 이 아이폰의 Safari 안에만 저장돼요. 가끔 백업 파일을 만들어 '파일' 앱이나 iCloud Drive에 저장해 두세요. 휴대폰을 바꾸거나 데이터가 지워졌을 때 불러오면 사진까지 그대로 돌아와요.</p>
+  <div class="acts" style="flex-direction:column"><button class="pri" data-act="export">백업 파일 만들기</button>
+  <label class="pick" style="margin:0;padding:12px;color:var(--ink)">백업 파일 불러오기<input type="file" id="imp" accept=".json,application/json"></label></div>
+  <p id="bst" class="mu" style="margin-top:14px"></p><div id="dl"></div>`);
+}
+async function doExport(){
+  const b=$('#bst');b.textContent='만드는 중…';
+  try{
+    const P=await all('photos'),photos={};for(const p of P)photos[p.id]=await toData(p.blob);
+    const data=JSON.stringify({app:'homebar',v:1,at:Date.now(),items,recipes,photos});
+    const d=new Date(),name=`homebar-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+    const file=new File([data],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'나의 홈바 백업'});b.textContent='공유 창에서 "파일에 저장"을 고르면 돼요.';return}catch(e){if(e&&e.name==='AbortError'){b.textContent='';return}}
+    }
+    const u=URL.createObjectURL(file);$('#dl').innerHTML=`<a class="link" href="${u}" download="${name}">${name} 내려받기</a>`;b.textContent='아래 링크를 눌러 저장하세요.';
+  }catch(e){b.textContent='백업을 만들지 못했어요: '+(e&&e.message||e)}
+}
+sh.addEventListener('change',async e=>{
+  if(e.target.id!=='imp'||!e.target.files[0])return;
+  const b=$('#bst');b.textContent='불러오는 중…';
+  try{
+    const j=JSON.parse(await e.target.files[0].text());
+    if(j.app!=='homebar')throw new Error('나의 홈바 백업 파일이 아니에요');
+    for(const[id,u]of Object.entries(j.photos||{})){const blob=await (await fetch(u)).blob();await tx('photos','readwrite',o=>o.put({id,blob}))}
+    for(const x of j.items||[])if(x&&x.id)await tx('items','readwrite',o=>o.put(x));
+    for(const x of j.recipes||[])if(x&&x.id)await tx('recipes','readwrite',o=>o.put(x));
+    await load();b.textContent=`술·재료 ${(j.items||[]).length}개, 칵테일 ${(j.recipes||[]).length}개를 불러왔어요.`;
+  }catch(err){b.textContent='불러오지 못했어요: '+(err&&err.message||err)}
+});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.dataset.act==='backup')backupView();else if(t.dataset.act==='export')doExport()});
+}
+</script>
+</body></html>
