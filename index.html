@@ -59,6 +59,11 @@ header h1{font-size:clamp(34px,8vw,50px)}
 .btl .ph{width:62px;height:110px;border-radius:12px 12px 6px 6px;object-fit:cover;box-shadow:0 4px 10px #0009}
 .btl span{font-size:12px;line-height:1.25;max-width:84px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);min-height:2.5em}
 .empty{text-align:center;padding:10px 12px 22px}
+.btl.sel{outline:3px solid var(--ac);outline-offset:4px}
+.arrh{background:#4a2a20;color:var(--ink);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:15px}
+.arrh[hidden]{display:none}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:12px 0 0;font-size:15px}.facts dt{color:var(--mu)}.facts dd{margin:0}
+.btn-link{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--sf2);color:var(--ink);text-decoration:none;font-weight:600;margin-top:14px}
 .empty p{margin:6px 0 14px}
 .ghost svg{opacity:.18}
 .sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 10px}
@@ -72,7 +77,8 @@ header h1{font-size:clamp(34px,8vw,50px)}
 </style>
 <main class="wrap">
 <section id="v-shelf">
-  <div class="bar"><div class="chips" id="cats"></div><button class="pri" data-act="newb">+ 술 추가</button></div>
+  <div class="bar"><div class="chips" id="cats"></div><button data-act="arr" id="arrb">위치 바꾸기</button><button class="pri" data-act="newb">+ 술 추가</button></div>
+  <p class="arrh" id="arrh" hidden>옮길 술을 누른 다음, 바꿀 자리에 있는 술을 누르세요. 두 병의 자리가 바뀌어요.</p>
   <div class="shelf" id="shelf"></div>
   <div class="sec"><h2>재료함</h2><button class="pri" data-act="newp">+ 재료 추가</button></div>
   <div class="pantry" id="pantry"></div>
@@ -121,11 +127,11 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 <div style="height:40px"></div>
 
 <style>
-.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.ov{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:9;padding-top:calc(env(safe-area-inset-top) + 12px)}
 .ov[hidden]{display:none}
-.sheet{background:var(--sf);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheet{background:var(--sf);width:100%;max-width:640px;max-height:100%;overflow-y:auto;border-radius:22px 22px 0 0;padding:0 16px calc(28px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
-.sh-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;position:sticky;top:0;z-index:2;background:var(--sf);padding:16px 0 10px}
 .sh-top h2{font-size:26px}
 .x{background:var(--sf2);width:44px;padding:0;font-size:20px;flex:none}
 label{display:block;font-size:14px;color:var(--mu);margin:14px 0 6px}
@@ -162,14 +168,15 @@ h3{font-size:19px;margin-top:22px}
 
 <script>
 {
-const SPIRIT=[['위스키','#c8873a'],['진','#9fd3cb'],['보드카','#dfe3ea'],['럼','#a8572c'],['데킬라','#e6c96a'],['브랜디','#9c4a1e'],['리큐르','#d0466f'],['와인·샴페인','#8e2c48'],['비터스','#6e3426'],['기타','#9a8a92']];
+const SPIRIT=[['버번 위스키','#c8873a'],['라이 위스키','#b5672e'],['스카치 위스키','#d9a45a'],['피트 위스키','#8a6a45'],['셰리 위스키','#9e3b2c'],['재패니즈 위스키','#e0b86b'],['대만 위스키','#c9944a'],['위스키','#c8873a'],['진','#9fd3cb'],['보드카','#dfe3ea'],['럼','#a8572c'],['데킬라','#e6c96a'],['꼬냑','#8f3f1a'],['브랜디','#9c4a1e'],['리큐르','#d0466f'],['스윗 버무스','#7a1f2b'],['드라이 버무스','#e8e2c4'],['와인·샴페인','#8e2c48'],['비터스','#6e3426'],['기타','#9a8a92']];
+const isW=c=>/위스키/.test(c||'');
 const PANTRY=[['과일','#f2b53a'],['주스','#f08a3c'],['시럽·설탕','#e9d7b5'],['탄산·믹서','#6ca0dc'],['허브·향신료','#7cc47f'],['유제품·계란','#f4efe6'],['기타 재료','#a99aa2'],['시럽·믹서','#6ca0dc']];
 const ALLC=SPIRIT.concat(PANTRY);
 const isP=c=>PANTRY.some(x=>x[0]===c);
 const GLASS=['','하이볼','락글라스','마티니','쿠페','콜린스','샷','와인잔','머그','기타'];
 const METH=['','빌드','쉐이크','스터','블렌드','기타'];
 const ALWAYS=['얼음','물','각얼음','크러쉬드아이스'];
-const SYN=[['설탕시럽','심플시럽','슈가시럽','시럽·설탕'],['설탕','각설탕','백설탕','흑설탕'],['탄산수','소다수','소다','클럽소다','플레인탄산수'],['토닉워터','토닉'],['진저비어','진저에일'],['콜라','코카콜라','펩시'],['라임','라임즙','라임주스','생라임'],['레몬','레몬즙','레몬주스','생레몬'],['오렌지','오렌지껍질','오렌지슬라이스'],['오렌지주스','오렌지쥬스'],['자몽주스','자몽쥬스','자몽'],['크랜베리주스','크랜베리'],['파인애플주스','파인애플'],['토마토주스','토마토'],['민트','민트잎','애플민트','스피어민트'],['앙고스투라','앙고스투라비터스','비터스'],['트리플섹','쿠앵트로','코인트로','오렌지리큐르','그랑마르니에'],['스위트베르무트','스위트버무스','로쏘베르무트','스위트베르뭇'],['드라이베르무트','드라이버무스','드라이베르뭇'],['캄파리'],['아페롤'],['커피리큐르','깔루아','칼루아'],['아마레또','디사론노'],['피치리큐르','피치트리','피치슈냅스'],['멜론리큐르','미도리'],['그레나딘','그레나딘시럽'],['코코넛크림','코코넛밀크','말리부'],['크림','생크림','휘핑크림','헤비크림'],['우유','밀크'],['계란흰자','달걀흰자','계란','달걀'],['에스프레소','커피','콜드브루'],['체리','마라스키노체리','칵테일체리'],['올리브','그린올리브'],['소금'],['샴페인','프로세코','스파클링와인','까바','와인·샴페인'],['화이트럼','럼','다크럼','골드럼','바카디','스파이스드럼'],['버번','위스키','버번위스키','라이위스키','스카치','스카치위스키','잭다니엘'],['진','드라이진','런던드라이진'],['데킬라','테킬라','메즈칼'],['보드카'],['브랜디','코냑','꼬냑']].map(g=>g.map(x=>x.replace(/\s+/g,'').toLowerCase()));
+const SYN=[['설탕시럽','심플시럽','슈가시럽','시럽·설탕'],['설탕','각설탕','백설탕','흑설탕'],['탄산수','소다수','소다','클럽소다','플레인탄산수'],['토닉워터','토닉'],['진저비어','진저에일'],['콜라','코카콜라','펩시'],['라임','라임즙','라임주스','생라임'],['레몬','레몬즙','레몬주스','생레몬'],['오렌지','오렌지껍질','오렌지슬라이스'],['오렌지주스','오렌지쥬스'],['자몽주스','자몽쥬스','자몽'],['크랜베리주스','크랜베리'],['파인애플주스','파인애플'],['토마토주스','토마토'],['민트','민트잎','애플민트','스피어민트'],['앙고스투라','앙고스투라비터스','비터스'],['트리플섹','쿠앵트로','코인트로','오렌지리큐르','그랑마르니에'],['스위트베르무트','스위트버무스','스윗버무스','스윗베르무트','로쏘베르무트','스위트베르뭇'],['드라이베르무트','드라이버무스','드라이베르뭇'],['캄파리'],['아페롤'],['커피리큐르','깔루아','칼루아'],['아마레또','디사론노'],['피치리큐르','피치트리','피치슈냅스'],['멜론리큐르','미도리'],['그레나딘','그레나딘시럽'],['코코넛크림','코코넛밀크','말리부'],['크림','생크림','휘핑크림','헤비크림'],['우유','밀크'],['계란흰자','달걀흰자','계란','달걀'],['에스프레소','커피','콜드브루'],['체리','마라스키노체리','칵테일체리'],['올리브','그린올리브'],['소금'],['샴페인','프로세코','스파클링와인','까바','와인·샴페인'],['화이트럼','럼','다크럼','골드럼','바카디','스파이스드럼'],['버번','위스키','버번위스키','라이위스키','스카치','스카치위스키','잭다니엘','피트위스키','셰리위스키','재패니즈위스키','대만위스키'],['진','드라이진','런던드라이진'],['데킬라','테킬라','메즈칼'],['보드카'],['브랜디','코냑','꼬냑','cognac']].map(g=>g.map(x=>x.replace(/\s+/g,'').toLowerCase()));
 const LIB=[
 ['진토닉','하이볼','빌드',[['진','45ml'],['토닉워터','120ml'],['*라임','1조각']],['잔에 얼음을 가득 채운다','진을 붓고 토닉워터로 채운 뒤 가볍게 한 번 젓는다','라임을 짜 넣거나 올린다']],
 ['모히토','하이볼','빌드',[['화이트럼','45ml'],['라임','1/2개'],['설탕시럽','20ml'],['민트','8~10잎'],['탄산수','채우기']],['잔에 라임 조각, 민트, 시럽을 넣고 살살 눌러 향을 낸다','얼음과 럼을 넣고 젓는다','탄산수로 채우고 민트로 장식한다']],
@@ -213,13 +220,14 @@ const CS=[
 ['앱솔루트 보드카','보드카',40,'absolut'],['그레이구스','보드카',40,'grey goose'],['스미노프 레드','보드카',40,'smirnoff'],['벨베디어','보드카',40,'belvedere'],['시락','보드카',40,'ciroc'],['케텔 원','보드카',40,'ketel one'],['티토스 핸드메이드 보드카','보드카',40,'titos'],['스톨리치나야','보드카',40,'stolichnaya stoli'],['핀란디아','보드카',40,'finlandia'],['러시안 스탠다드','보드카',40,'russian standard'],
 ['바카디 카르타 블랑카','럼',40,'bacardi carta blanca white'],['바카디 카르타 오로 (골드)','럼',40,'bacardi gold'],['하바나 클럽 3년','럼',40,'havana club 3'],['하바나 클럽 7년','럼',40,'havana club 7'],['캡틴 모건 스파이스드 골드','럼',35,'captain morgan spiced'],['마이어스 오리지널 다크','럼',40,'myers dark'],['디플로마티코 리세르바 엑스클루시바','럼',40,'diplomatico'],['론 자카파 23','럼',40,'zacapa'],['고슬링 블랙 씰','럼',40,'goslings black seal'],['플랜테이션 3 스타','럼',41.2,'plantation 3 stars'],['크라켄 블랙 스파이스드 럼','럼',40,'kraken'],['마운트 게이 이클립스','럼',40,'mount gay eclipse'],
 ['호세 쿠엘보 에스페셜 실버','데킬라',38,'jose cuervo silver'],['호세 쿠엘보 에스페셜 골드','데킬라',38,'jose cuervo gold'],['패트론 실버','데킬라',40,'patron silver'],['돈 훌리오 블랑코','데킬라',38,'don julio blanco'],['올메카 블랑코','데킬라',38,'olmeca'],['1800 실버','데킬라',38,'1800 silver'],['카사미고스 블랑코','데킬라',40,'casamigos'],['에스폴론 블랑코','데킬라',40,'espolon'],['사우자 실버','데킬라',38,'sauza'],
-['짐빔 화이트','위스키',40,'jim beam bourbon'],['메이커스 마크','위스키',45,'makers mark bourbon'],['버팔로 트레이스','위스키',45,'buffalo trace bourbon'],['와일드 터키 101','위스키',50.5,'wild turkey bourbon'],['와일드 터키 81','위스키',40.5,'wild turkey bourbon'],['와일드 터키 101 라이','위스키',50.5,'wild turkey rye'],['우드포드 리저브','위스키',43.2,'woodford reserve bourbon'],['포 로지스 버번','위스키',40,'four roses bourbon'],['불렛 버번','위스키',45,'bulleit bourbon'],['불렛 라이','위스키',45,'bulleit rye'],['에반 윌리엄스 블랙','위스키',43,'evan williams bourbon'],['놉 크릭 9년','위스키',50,'knob creek bourbon'],['잭 다니엘 올드 넘버 7','위스키',40,'jack daniels'],['젠틀맨 잭','위스키',40,'gentleman jack daniels'],['잭 다니엘 테네시 허니','위스키',35,'jack daniels honey'],['크라운 로얄','위스키',40,'crown royal canadian'],['캐나디안 클럽','위스키',40,'canadian club'],['제임슨','위스키',40,'jameson irish'],['부쉬밀 오리지널','위스키',40,'bushmills irish'],['툴라모어 듀','위스키',40,'tullamore dew irish'],
-['조니워커 레드 라벨','위스키',40,'johnnie walker red scotch'],['조니워커 블랙 라벨 12년','위스키',40,'johnnie walker black scotch'],['조니워커 그린 라벨 15년','위스키',43,'johnnie walker green'],['조니워커 블루 라벨','위스키',40,'johnnie walker blue'],['발렌타인 파이니스트','위스키',40,'ballantines'],['발렌타인 17년','위스키',40,'ballantines 17'],['시바스 리갈 12년','위스키',40,'chivas regal'],['로얄 살루트 21년','위스키',40,'royal salute'],['듀어스 화이트 라벨','위스키',40,'dewars'],['몽키 숄더','위스키',40,'monkey shoulder'],['글렌피딕 12년','위스키',40,'glenfiddich'],['글렌리벳 12년','위스키',40,'glenlivet'],['맥캘란 12년 더블 캐스크','위스키',40,'macallan'],['발베니 12년 더블우드','위스키',40,'balvenie'],['라프로익 10년','위스키',40,'laphroaig'],['탈리스커 10년','위스키',45.8,'talisker'],['아드벡 10년','위스키',46,'ardbeg'],['라가불린 16년','위스키',43,'lagavulin'],['글렌모렌지 오리지널','위스키',40,'glenmorangie'],
-['산토리 가쿠빈','위스키',40,'suntory kakubin'],['산토리 토키','위스키',43,'suntory toki'],['히비키 재패니즈 하모니','위스키',43,'hibiki'],['야마자키 12년','위스키',43,'yamazaki'],['니카 프롬 더 배럴','위스키',51.4,'nikka from the barrel'],
-['헤네시 VS','브랜디',40,'hennessy cognac'],['레미 마르탱 VSOP','브랜디',40,'remy martin cognac'],['마르텔 VS','브랜디',40,'martell cognac'],['쿠르브와지에 VS','브랜디',40,'courvoisier cognac'],
+['짐빔 화이트','버번 위스키',40,'jim beam bourbon'],['메이커스 마크','버번 위스키',45,'makers mark bourbon'],['버팔로 트레이스','버번 위스키',45,'buffalo trace bourbon'],['와일드 터키 101','버번 위스키',50.5,'wild turkey bourbon'],['와일드 터키 81','버번 위스키',40.5,'wild turkey bourbon'],['와일드 터키 101 라이','라이 위스키',50.5,'wild turkey rye'],['우드포드 리저브','버번 위스키',43.2,'woodford reserve bourbon'],['포 로지스 버번','버번 위스키',40,'four roses bourbon'],['불렛 버번','버번 위스키',45,'bulleit bourbon'],['불렛 라이','라이 위스키',45,'bulleit rye'],['에반 윌리엄스 블랙','버번 위스키',43,'evan williams bourbon'],['놉 크릭 9년','버번 위스키',50,'knob creek bourbon'],['잭 다니엘 올드 넘버 7','위스키',40,'jack daniels'],['젠틀맨 잭','위스키',40,'gentleman jack daniels'],['잭 다니엘 테네시 허니','위스키',35,'jack daniels honey'],['크라운 로얄','위스키',40,'crown royal canadian'],['캐나디안 클럽','위스키',40,'canadian club'],['제임슨','위스키',40,'jameson irish'],['부쉬밀 오리지널','위스키',40,'bushmills irish'],['툴라모어 듀','위스키',40,'tullamore dew irish'],
+['조니워커 레드 라벨','스카치 위스키',40,'johnnie walker red scotch'],['조니워커 블랙 라벨 12년','스카치 위스키',40,'johnnie walker black scotch'],['조니워커 그린 라벨 15년','스카치 위스키',43,'johnnie walker green'],['조니워커 블루 라벨','스카치 위스키',40,'johnnie walker blue'],['발렌타인 파이니스트','스카치 위스키',40,'ballantines'],['발렌타인 17년','스카치 위스키',40,'ballantines 17'],['시바스 리갈 12년','스카치 위스키',40,'chivas regal'],['로얄 살루트 21년','스카치 위스키',40,'royal salute'],['듀어스 화이트 라벨','스카치 위스키',40,'dewars'],['몽키 숄더','스카치 위스키',40,'monkey shoulder'],['글렌피딕 12년','스카치 위스키',40,'glenfiddich'],['글렌리벳 12년','스카치 위스키',40,'glenlivet'],['맥캘란 12년 더블 캐스크','셰리 위스키',40,'macallan'],['발베니 12년 더블우드','스카치 위스키',40,'balvenie'],['라프로익 10년','피트 위스키',40,'laphroaig'],['탈리스커 10년','피트 위스키',45.8,'talisker'],['아드벡 10년','피트 위스키',46,'ardbeg'],['라가불린 16년','피트 위스키',43,'lagavulin'],['글렌모렌지 오리지널','스카치 위스키',40,'glenmorangie'],
+['산토리 가쿠빈','재패니즈 위스키',40,'suntory kakubin'],['산토리 토키','재패니즈 위스키',43,'suntory toki'],['히비키 재패니즈 하모니','재패니즈 위스키',43,'hibiki'],['야마자키 12년','재패니즈 위스키',43,'yamazaki'],['니카 프롬 더 배럴','재패니즈 위스키',51.4,'nikka from the barrel'],
+['헤네시 VS','꼬냑',40,'hennessy cognac'],['레미 마르탱 VSOP','꼬냑',40,'remy martin cognac'],['마르텔 VS','꼬냑',40,'martell cognac'],['쿠르브와지에 VS','꼬냑',40,'courvoisier cognac'],
 ['쿠앵트로','리큐르',40,'cointreau triple sec'],['그랑 마르니에','리큐르',40,'grand marnier'],['캄파리','리큐르',25,'campari'],['아페롤','리큐르',11,'aperol'],['깔루아','리큐르',16,'kahlua coffee'],['베일리스 오리지널','리큐르',17,'baileys'],['디사론노 아마레또','리큐르',28,'disaronno amaretto'],['말리부','리큐르',21,'malibu coconut'],['예거마이스터','리큐르',35,'jagermeister'],['미도리 멜론 리큐르','리큐르',20,'midori melon'],['피치트리','리큐르',20,'peachtree peach schnapps'],['샤르트뢰즈 그린','리큐르',55,'chartreuse green'],['베네딕틴 D.O.M.','리큐르',40,'benedictine'],['룩사르도 마라스키노','리큐르',32,'luxardo maraschino'],['생제르맹','리큐르',20,'st germain elderflower'],['드람뷰이','리큐르',40,'drambuie'],['페르넷 브랑카','리큐르',39,'fernet branca'],['아마로 몬테네그로','리큐르',23,'amaro montenegro'],['볼스 블루 큐라소','리큐르',21,'bols blue curacao'],['갈리아노','리큐르',30,'galliano'],
-['마티니 로쏘','와인·샴페인',15,'martini rosso sweet vermouth 스위트베르무트'],['마티니 엑스트라 드라이','와인·샴페인',15,'martini extra dry vermouth 드라이베르무트'],['마티니 비앙코','와인·샴페인',15,'martini bianco vermouth'],['친자노 로쏘','와인·샴페인',15,'cinzano rosso vermouth 스위트베르무트'],['노일리 프랏 오리지널 드라이','와인·샴페인',18,'noilly prat dry vermouth 드라이베르무트'],['카르파노 안티카 포뮬라','와인·샴페인',16.5,'carpano antica vermouth 스위트베르무트'],['돌린 드라이','와인·샴페인',17.5,'dolin dry vermouth 드라이베르무트'],['모엣 샹동 임페리얼 브뤼','와인·샴페인',12,'moet chandon champagne 샴페인'],['뵈브 클리코 옐로우 라벨','와인·샴페인',12,'veuve clicquot champagne 샴페인'],['마르티니 프로세코','와인·샴페인',11,'martini prosecco 샴페인'],
+['마티니 로쏘','스윗 버무스',15,'martini rosso sweet vermouth 스위트베르무트'],['마티니 엑스트라 드라이','드라이 버무스',15,'martini extra dry vermouth 드라이베르무트'],['마티니 비앙코','스윗 버무스',15,'martini bianco vermouth'],['친자노 로쏘','스윗 버무스',15,'cinzano rosso vermouth 스위트베르무트'],['노일리 프랏 오리지널 드라이','드라이 버무스',18,'noilly prat dry vermouth 드라이베르무트'],['카르파노 안티카 포뮬라','스윗 버무스',16.5,'carpano antica vermouth 스위트베르무트'],['돌린 드라이','드라이 버무스',17.5,'dolin dry vermouth 드라이베르무트'],['모엣 샹동 임페리얼 브뤼','와인·샴페인',12,'moet chandon champagne 샴페인'],['뵈브 클리코 옐로우 라벨','와인·샴페인',12,'veuve clicquot champagne 샴페인'],['마르티니 프로세코','와인·샴페인',11,'martini prosecco 샴페인'],
 ['앙고스투라 아로마틱 비터스','비터스',44.7,'angostura bitters'],['앙고스투라 오렌지 비터스','비터스',28,'angostura orange bitters'],['페이쇼드 비터스','비터스',35,'peychauds bitters'],
+['이글 레어 10년','버번 위스키',45,'eagle rare bourbon 이글레어'],['엘리야 크레이그 스몰 배치','버번 위스키',47,'elijah craig bourbon'],['미치터스 US1 버번','버번 위스키',45.7,'michters bourbon'],['리튼하우스 라이','라이 위스키',50,'rittenhouse rye'],['사제락 라이','라이 위스키',45,'sazerac rye'],['미치터스 US1 라이','라이 위스키',42.4,'michters rye'],['글렌드로낙 12년','셰리 위스키',43,'glendronach sherry'],['보모어 12년','피트 위스키',40,'bowmore'],['쿨일라 12년','피트 위스키',43,'caol ila'],['카발란 클래식 싱글몰트','대만 위스키',40,'kavalan taiwan'],['카발란 디스틸러리 셀렉트 No.1','대만 위스키',40,'kavalan taiwan'],['카발란 셰리 오크','대만 위스키',46,'kavalan sherry taiwan'],
 ['화요 25','기타',25,'hwayo soju'],['화요 41','기타',41,'hwayo soju'],['일품진로','기타',25,'ilpum jinro soju'],['참이슬','기타','','chamisul soju'],['처음처럼','기타','','soju']
 ];
 const CP=[['라임','과일'],['레몬','과일'],['오렌지','과일'],['자몽','과일'],['파인애플','과일'],['딸기','과일'],['체리','과일'],['올리브','기타 재료'],['라임즙','주스'],['레몬즙','주스'],['오렌지주스','주스'],['자몽주스','주스'],['크랜베리주스','주스'],['파인애플주스','주스'],['토마토주스','주스'],['설탕시럽','시럽·설탕'],['그레나딘 시럽','시럽·설탕'],['꿀','시럽·설탕'],['설탕','시럽·설탕'],['코코넛크림','시럽·설탕'],['탄산수','탄산·믹서'],['토닉워터','탄산·믹서'],['진저에일','탄산·믹서'],['진저비어','탄산·믹서'],['콜라','탄산·믹서'],['사이다','탄산·믹서'],['에스프레소','기타 재료'],['민트','허브·향신료'],['로즈마리','허브·향신료'],['시나몬 스틱','허브·향신료'],['소금','허브·향신료'],['후추','허브·향신료'],['우유','유제품·계란'],['생크림','유제품·계란'],['계란','유제품·계란']];
@@ -241,9 +249,15 @@ function pickC(i){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,'');
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const col=c=>(ALLC.find(x=>x[0]===c)||SPIRIT[9])[1];
+const col=c=>(ALLC.find(x=>x[0]===c)||SPIRIT[SPIRIT.length-1])[1];
 const PH=new Map();const img=id=>PH.get(id)||'';
-let items=[],recipes=[],aiRecs=[],db=null,assets=null,B='',R='',cat='',onlyAll=false,pend=null,dropPhoto=false,armed=null,draft=null;
+let items=[],recipes=[],aiRecs=[],db=null,assets=null,B='',R='',cat='',onlyAll=false,pend={},dropPhoto={},armed=null,draft=null;
+let arr=false,selId=null;
+const clean=o=>{Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return o};
+const arranged=S=>S.some(b=>typeof b.pos==='number');
+const catSort=(a,b)=>SPIRIT.findIndex(c=>c[0]===a.cat)-SPIRIT.findIndex(c=>c[0]===b.cat)||String(a.name).localeCompare(b.name,'ko');
+const sortS=S=>arranged(S)?[...S].sort((a,b)=>(typeof a.pos==='number'?a.pos:1e15)-(typeof b.pos==='number'?b.pos:1e15)||(a.at||0)-(b.at||0)):[...S].sort(catSort);
+const nextPos=c=>{if(isP(c))return undefined;const S=spirits();return arranged(S)?Math.max(...S.map(b=>typeof b.pos==='number'?b.pos:0))+1:undefined};
 const spirits=()=>items.filter(b=>!isP(b.cat)),pantry=()=>items.filter(b=>isP(b.cat));
 
 const alias=s=>{s=norm(s);const out=new Set([s]);let g=SYN.filter(x=>x.includes(s));if(!g.length&&s.length>=2)g=SYN.filter(x=>x.some(m=>m.length>=2&&s.includes(m)));g.forEach(x=>x.forEach(m=>out.add(m)));return out};
@@ -267,16 +281,17 @@ function counts(){$('#cnt').textContent=`술 ${spirits().length}병 · 재료 ${
 function renderShelf(){
   counts();
   const S=spirits(),used=SPIRIT.filter(c=>S.some(b=>b.cat===c[0]));
-  if(cat&&!used.some(c=>c[0]===cat))cat='';
-  $('#cats').innerHTML=[['','전체']].concat(used.map(c=>[c[0],c[0]])).map(([v,t])=>`<button class="chip" data-cat="${esc(v)}" aria-pressed="${cat===v}">${esc(t)}</button>`).join('');
+  if(cat&&cat!=='@w'&&!used.some(c=>c[0]===cat))cat='';
+  $('#cats').innerHTML=[['','전체']].concat(used.filter(c=>isW(c[0])).length>1?[['@w','위스키 전체']]:[]).concat(used.map(c=>[c[0],c[0]])).map(([v,t])=>`<button class="chip" data-cat="${esc(v)}" aria-pressed="${cat===v}">${esc(t)}</button>`).join('');
   const el=$('#shelf');
-  const L=S.filter(b=>!cat||b.cat===cat).sort((a,b)=>SPIRIT.findIndex(c=>c[0]===a.cat)-SPIRIT.findIndex(c=>c[0]===b.cat)||String(a.name).localeCompare(b.name,'ko'));
+  const L=sortS(S).filter(b=>!cat||(cat==='@w'?isW(b.cat):b.cat===cat));
+  $('#arrh').hidden=!arr;$('#arrb').textContent=arr?'완료':'위치 바꾸기';$('#arrb').className=arr?'pri':'';
   const per=Math.max(3,Math.floor((el.clientWidth-24)/90));
   if(!L.length){
     el.innerHTML=`<div class="row ghost" style="grid-template-columns:repeat(${per},minmax(0,1fr))">${SPIRIT.slice(0,per).map(c=>`<div class="btl">${bottleSvg(c[1])}</div>`).join('')}</div><div class="ledge"></div><div class="empty"><h2 style="font-size:24px">진열장이 비어 있어요</h2><p class="mu">가지고 있거나 갖고 싶은 술을 사진과 함께 올려 보세요.</p><button class="pri" data-act="newb">첫 술 진열하기</button></div>`;
   }else{
     let h='';
-    for(let i=0;i<L.length;i+=per)h+=`<div class="row" style="grid-template-columns:repeat(${per},minmax(0,1fr))">`+L.slice(i,i+per).map(b=>`<button class="btl" data-b="${esc(b.id)}" aria-label="${esc(b.name)}">${b.photo?`<img class="ph" src="${img(b.photo)}" alt="" loading="lazy">`:bottleSvg(col(b.cat),b.name)}<span>${esc(b.name)}</span></button>`).join('')+`</div><div class="ledge"></div>`;
+    for(let i=0;i<L.length;i+=per)h+=`<div class="row" style="grid-template-columns:repeat(${per},minmax(0,1fr))">`+L.slice(i,i+per).map(b=>`<button class="btl${b.id===selId?' sel':''}" data-b="${esc(b.id)}" aria-label="${esc(b.name)}">${b.photo?`<img class="ph" src="${img(b.photo)}" alt="" loading="lazy">`:bottleSvg(col(b.cat),b.name)}<span>${esc(b.name)}</span></button>`).join('')+`</div><div class="ledge"></div>`;
     el.innerHTML=h;
   }
   const P=pantry();
@@ -317,36 +332,45 @@ V.forEach(v=>$('#t-'+v).onclick=()=>{location.hash=v;tab(v)});
 addEventListener('hashchange',()=>tab(location.hash.slice(1)));
 
 const ov=$('#ov'),sh=$('#sheet');
-function open(html){pend=null;dropPhoto=false;armed=null;sh.innerHTML=html;ov.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden'}
-function close(){ov.hidden=true;sh.innerHTML='';document.body.style.overflow='';if(pend)URL.revokeObjectURL(pend.url);pend=null}
+function open(html){Object.values(pend).forEach(x=>URL.revokeObjectURL(x.url));pend={};dropPhoto={};armed=null;sh.innerHTML=html;ov.hidden=false;sh.scrollTop=0;document.body.style.overflow='hidden'}
+function close(){ov.hidden=true;sh.innerHTML='';document.body.style.overflow='';Object.values(pend).forEach(x=>URL.revokeObjectURL(x.url));pend={}}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
 const head=t=>`<div class="sh-top"><h2>${t}</h2><button class="x" data-act="close" aria-label="닫기">×</button></div>`;
-const picker=(id,word)=>`<div class="pick" id="pick">${id?`<img src="${img(id)}" alt="">`:`<div class="hint">${word} 사진 찍기 또는 앨범에서 고르기</div>`}<input type="file" accept="image/*" id="file" aria-label="사진 선택"></div>${id?'<button type="button" class="add" data-act="nophoto">사진 빼기</button>':''}`;
+const hint=(word,k)=>`<div class="hint">${word?word+' ':''}사진 찍기 또는 앨범에서 고르기</div><input type="file" accept="image/*" id="file${k}" aria-label="사진 선택">`;
+const picker=(id,word,k=1)=>`<div class="pick" id="pick${k}">${id?`<img src="${img(id)}" alt=""><input type="file" accept="image/*" id="file${k}" aria-label="사진 바꾸기">`:hint(word,k)}</div>${id?`<button type="button" class="add" data-act="nophoto" data-k="${k}">사진 빼기</button>`:''}`;
 
 function itemView(b){
   const p=isP(b.cat),n=norm(b.name);
   const u=cands().filter(r=>req(r).some(i=>{const A=alias(i.n);for(const k of itemKeys(b))if(A.has(k))return true;const x=norm(i.n);return x.length>=2&&n.length>=2&&(n.includes(x)||x.includes(n))}));
   open(head(esc(b.name))+`${b.photo?`<img class="hero" src="${img(b.photo)}" alt="">`:p?'':`<div style="width:90px;margin:0 auto 10px">${bottleSvg(col(b.cat),b.name)}</div>`}
   <div class="tags"><span>${esc(b.cat)}</span>${b.abv?`<span>${esc(b.abv)}%</span>`:''}</div>
-  ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
+  ${(b.vol||b.price||b.origin)?`<dl class="facts">${b.vol?`<dt>용량</dt><dd>${esc(b.vol)}</dd>`:''}${b.price?`<dt>가격</dt><dd>${esc(b.price)}</dd>`:''}${b.origin?`<dt>원산지</dt><dd>${esc(b.origin)}</dd>`:''}</dl>`:''}
+  ${b.taste?`<h3>테이스팅 노트</h3><p class="note">${esc(b.taste)}</p>`:''}
+  ${b.note?`<h3>메모</h3><p class="note">${esc(b.note)}</p>`:''}
+  ${/^https:\/\//i.test(b.url||'')?`<a class="btn-link" href="${esc(b.url)}" target="_blank" rel="noopener">데일리샷에서 보기 ↗</a>`:''}
   ${u.length?`<h3>이걸로 만드는 칵테일</h3><div class="rows" style="margin-top:8px">${u.slice(0,12).map(rowF).join('')}</div>`:''}
   <div class="acts"><button class="pri" data-act="editb" data-id="${esc(b.id)}">수정</button><button data-act="delb" data-id="${esc(b.id)}">${p?'다 썼어요 (삭제)':'삭제'}</button></div>`);
 }
 function itemForm(b,pant){
   b=b||{};const p=b.cat?isP(b.cat):!!pant;
   const og=(lab,L,sel)=>`<optgroup label="${lab}">${L.filter(c=>c[0]!=='시럽·믹서'||sel==='시럽·믹서').map(c=>`<option ${c[0]===sel?'selected':''}>${c[0]}</option>`).join('')}</optgroup>`;
-  const sel=b.cat||(p?'과일':'위스키');
+  const sel=b.cat||(p?'과일':'버번 위스키');
   open(head(b.id?'수정':p?'재료함에 추가':'진열장에 술 추가')+`<form id="f" data-kind="b" data-id="${esc(b.id||'')}">
   ${b.id?'':`<label for="q">${p?'재료 검색':'술 검색'}</label><input id="q" type="search" placeholder="${p?'예: 라임, 토닉워터':'예: 탱커레이, 헨드릭스, 맥캘란'}" autocomplete="off"><div id="qr" class="qr"></div><p class="mu" style="font-size:13px;margin:6px 0 0">고르면 이름${p?'과 종류가':', 종류, 도수가'} 자동으로 채워져요. 도수는 대표값이라 병에 적힌 값과 다르면 고쳐 주세요.</p>`}
   <label>사진</label>${picker(b.photo,p?'재료':'병')}
   <label for="bn">이름</label><input id="bn" required placeholder="${p?'예: 라임, 설탕시럽, 탄산수':'예: 탱커레이 넘버 텐'}" value="${esc(b.name||'')}" autocomplete="off">
   <a class="link" id="ds" href="#" target="_blank" rel="noopener">데일리샷에서 이 술 찾아보기 ↗</a>
+  <div id="spx"><label for="bu">데일리샷 상품 링크</label><input id="bu" type="url" inputmode="url" placeholder="상품 페이지 주소를 복사해 붙여 넣기" value="${esc(b.url||'')}" autocomplete="off">
+  <p class="mu" style="font-size:13px;margin:6px 0 0">데일리샷 상품 페이지에서 공유 → 링크 복사 후 붙여 넣으면, 나중에 버튼 한 번으로 그 페이지를 열 수 있어요. 아래 정보도 상품 페이지를 보며 옮겨 적으면 돼요.</p>
+  <div class="two"><div><label for="bv">용량</label><input id="bv" placeholder="700ml" value="${esc(b.vol||'')}"></div><div><label for="bp">가격</label><input id="bp" inputmode="numeric" placeholder="52,000원" value="${esc(b.price||'')}"></div></div>
+  <label for="bo">원산지</label><input id="bo" placeholder="영국" value="${esc(b.origin||'')}">
+  <label for="bk">테이스팅 노트</label><textarea id="bk" placeholder="향, 맛, 피니시">${esc(b.taste||'')}</textarea></div>
   <div class="two"><div><label for="bc">종류</label><select id="bc">${og('술',SPIRIT,sel)+og('재료',PANTRY,sel)}</select></div>
   <div id="abvw"><label for="ba">도수(%)</label><input id="ba" inputmode="decimal" placeholder="47.3" value="${esc(b.abv||'')}"></div></div>
   <label for="bt">메모</label><textarea id="bt" placeholder="${p?'구매일, 남은 양':'구매처, 가격, 맛 메모'}">${esc(b.note||'')}</textarea>
   <div class="acts"><button class="pri" type="submit">${b.id?'저장':p?'담기':'진열하기'}</button></div></form>`);
-  const upd=()=>{const sp=!isP($('#bc').value);$('#ds').hidden=!sp;$('#abvw').style.visibility=sp?'visible':'hidden';$('#ds').href='https://www.google.com/search?q='+encodeURIComponent('데일리샷 '+($('#bn').value||''))};
+  const upd=()=>{const sp=!isP($('#bc').value);$('#ds').hidden=!sp;$('#spx').hidden=!sp;$('#abvw').style.visibility=sp?'visible':'hidden';$('#ds').href='https://www.google.com/search?q='+encodeURIComponent('데일리샷 '+($('#bn').value||''))};
   $('#bn').addEventListener('input',upd);$('#bc').addEventListener('change',upd);upd();
   CL=p?CP:CS;if($('#q')){$('#q').addEventListener('input',qSearch);}
 }
@@ -357,7 +381,8 @@ function recipeForm(r){
   r=r||{};
   const I=(r.ings&&r.ings.length)?r.ings:[{},{},{}],S=(r.steps&&r.steps.length)?r.steps:[''];
   open(head(r.id?'칵테일 수정':'칵테일 등록')+`<form id="f" data-kind="r" data-id="${esc(r.id||'')}">
-  ${picker(r.photo,'칵테일')}
+  <label>칵테일 사진</label>${picker(r.photo,'칵테일',1)}
+  <label>재료 사진</label>${picker(r.photo2,'쓸 재료 모아둔',2)}
   <label for="rn">칵테일 이름</label><input id="rn" required placeholder="예: 진토닉" value="${esc(r.name||'')}" autocomplete="off">
   <div class="two"><div><label for="rg">잔</label><select id="rg">${GLASS.map(g=>`<option value="${g}" ${g===(r.glass||'')?'selected':''}>${g||'선택 안 함'}</option>`).join('')}</select></div>
   <div><label for="rm">기법</label><select id="rm">${METH.map(g=>`<option value="${g}" ${g===(r.method||'')?'selected':''}>${g||'선택 안 함'}</option>`).join('')}</select></div></div>
@@ -373,7 +398,7 @@ function recipeView(r){
   open(head(esc(r.name))+`${r.photo?`<img class="hero" src="${img(r.photo)}" alt="">`:''}
   <div class="tags">${r.glass?`<span>${esc(r.glass)}</span>`:''}${r.method?`<span>${esc(r.method)}</span>`:''}${t?`<span>재료 ${a}/${t} 보유</span>`:''}</div>
   ${r.why?`<p class="note">${esc(r.why)}</p>`:''}
-  ${(r.ings||[]).length?`<h3>재료</h3><ul class="ings">${r.ings.filter(i=>norm(i.n)).map(i=>{const h=has(i.n),o=opt(i);return `<li><span>${esc(i.n)}<em class="${h?'y':o?'o':'n'}">${h?'있음':o?'없어도 돼요':'없음'}</em></span><b>${esc(i.a)}</b></li>`}).join('')}</ul>`:''}
+  ${r.photo2?`<h3>재료</h3><img class="hero" style="margin-top:10px" src="${img(r.photo2)}" alt="재료 사진">`:''}${(r.ings||[]).length?`${r.photo2?'':'<h3>재료</h3>'}<ul class="ings">${r.ings.filter(i=>norm(i.n)).map(i=>{const h=has(i.n),o=opt(i);return `<li><span>${esc(i.n)}<em class="${h?'y':o?'o':'n'}">${h?'있음':o?'없어도 돼요':'없음'}</em></span><b>${esc(i.a)}</b></li>`}).join('')}</ul>`:''}
   ${(r.steps||[]).filter(s=>String(s).trim()).length?`<h3>만드는 방법</h3><ol class="steps">${r.steps.filter(s=>String(s).trim()).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
   ${r.note?`<h3>메모</h3><p class="note">${esc(r.note)}</p>`:''}
   <div class="acts">${mine?`<button class="pri" data-act="editr" data-id="${esc(r.id)}">수정</button><button data-act="delr" data-id="${esc(r.id)}">삭제</button>`:`<button class="pri" data-act="adopt" data-id="${esc(r.id)}">내 칵테일로 저장</button>`}</div>`);
@@ -382,28 +407,36 @@ function recipeView(r){
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('변환 실패')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 읽지 못했어요'))};im.src=u})}
 
 sh.addEventListener('change',async e=>{
-  if(e.target.id!=='file'||!e.target.files[0])return;
-  try{const b=await shrink(e.target.files[0]);if(pend)URL.revokeObjectURL(pend.url);pend={blob:b,url:URL.createObjectURL(b)};dropPhoto=false;
-    const p=$('#pick');p.querySelector('.hint')?.remove();let i=p.querySelector('img');if(!i){i=document.createElement('img');p.prepend(i)}i.src=pend.url;i.alt='';
+  if(!/^file\d$/.test(e.target.id)||!e.target.files[0])return;const k=e.target.id.slice(4);
+  try{const b=await shrink(e.target.files[0]);if(pend[k])URL.revokeObjectURL(pend[k].url);pend[k]={blob:b,url:URL.createObjectURL(b)};dropPhoto[k]=false;
+    const p=$('#pick'+k);p.querySelector('.hint')?.remove();let i=p.querySelector('img');if(!i){i=document.createElement('img');p.prepend(i)}i.src=pend[k].url;i.alt='';
     if(!assets)st('사진 저장 기능을 쓸 수 없어 사진은 저장되지 않아요.');
   }catch(err){st(err.message)}
 });
 
-async function putPhoto(old){
-  if(pend&&assets){const r=await assets.upload(pend.blob);if(old)assets.delete(old).catch(()=>{});return r.id}
-  if(dropPhoto){if(old&&assets)assets.delete(old).catch(()=>{});return ''}
+async function putPhoto(old,k=1){
+  if(pend[k]&&assets){const r=await assets.upload(pend[k].blob);if(old)assets.delete(old).catch(()=>{});return r.id}
+  if(dropPhoto[k]){if(old&&assets)assets.delete(old).catch(()=>{});return ''}
   return old||'';
+}
+async function pickSwap(b){
+  if(!selId){selId=b.id;renderShelf();return}
+  if(selId===b.id){selId=null;renderShelf();return}
+  const S=spirits();
+  if(!arranged(S)){sortS(S).forEach((x,k)=>{x.pos=k});for(const x of S)await save('b',x)}
+  const a=items.find(x=>x.id===selId);selId=null;if(!a){renderShelf();return}
+  const p=a.pos;a.pos=b.pos;b.pos=p;await save('b',a);await save('b',b);
 }
 async function save(kind,obj){
   const arr=kind==='b'?items:recipes,k=arr.findIndex(x=>x.id===obj.id);
   if(k>=0)arr[k]=obj;else arr.push(obj);render();
-  if(db){const{id,...d}=obj;try{await db.doc((kind==='b'?B:R)+'/'+id).set(d)}catch(e){st('저장하지 못했어요: '+(e.message||e))}}
+  clean(obj);if(db){const{id,...d}=obj;try{await db.doc((kind==='b'?B:R)+'/'+id).set(d)}catch(e){st('저장하지 못했어요: '+(e.message||e))}}
 }
 async function remove(kind,id){
   const arr=kind==='b'?items:recipes,o=arr.find(x=>x.id===id);
   if(kind==='b')items=items.filter(x=>x.id!==id);else recipes=recipes.filter(x=>x.id!==id);
   render();close();
-  if(o&&o.photo&&assets)assets.delete(o.photo).catch(()=>{});
+  if(o&&assets)[o.photo,o.photo2].forEach(p=>p&&assets.delete(p).catch(()=>{}));
   if(db){try{await db.doc((kind==='b'?B:R)+'/'+id).delete()}catch(e){st('삭제하지 못했어요: '+(e.message||e))}}
 }
 
@@ -412,11 +445,11 @@ sh.addEventListener('submit',async e=>{
   const prev=(kind==='b'?items:recipes).find(x=>x.id===id)||{};
   btn.disabled=true;btn.textContent='저장 중…';
   try{
-    const photo=await putPhoto(prev.photo);
-    if(kind==='b'){const c=$('#bc').value;await save('b',{id,name:$('#bn').value.trim(),cat:c,abv:isP(c)?'':$('#ba').value.trim(),note:$('#bt').value.trim(),photo,at:prev.at||Date.now()})}
-    else await save('r',{id,name:$('#rn').value.trim(),glass:$('#rg').value,method:$('#rm').value,
+    const photo=await putPhoto(prev.photo,1);
+    if(kind==='b'){const c=$('#bc').value;const sp=!isP(c),u=$('#bu').value.trim();await save('b',{...prev,id,name:$('#bn').value.trim(),cat:c,abv:sp?$('#ba').value.trim():'',url:sp&&/^https:\/\//i.test(u)?u:'',vol:sp?$('#bv').value.trim():'',price:sp?$('#bp').value.trim():'',origin:sp?$('#bo').value.trim():'',taste:sp?$('#bk').value.trim():'',note:$('#bt').value.trim(),photo,pos:sp?(typeof prev.pos==='number'?prev.pos:nextPos(c)):undefined,at:prev.at||Date.now()})}
+    else{const photo2=await putPhoto(prev.photo2,2);await save('r',{id,photo2,name:$('#rn').value.trim(),glass:$('#rg').value,method:$('#rm').value,
       ings:[...sh.querySelectorAll('.lrow')].map(r=>({n:r.querySelector('.in').value.trim(),a:r.querySelector('.ia').value.trim()})).filter(i=>i.n||i.a),
-      steps:[...sh.querySelectorAll('.st')].map(t=>t.value.trim()).filter(Boolean),note:$('#rt').value.trim(),photo,at:prev.at||Date.now()});
+      steps:[...sh.querySelectorAll('.st')].map(t=>t.value.trim()).filter(Boolean),note:$('#rt').value.trim(),photo,at:prev.at||Date.now()})}
     close();if(kind==='r'){location.hash='cocktails';tab('cocktails')}
   }catch(err){btn.disabled=false;btn.textContent='다시 시도';st('사진을 올리지 못했어요: '+(err.message||err))}
 });
@@ -424,22 +457,23 @@ sh.addEventListener('submit',async e=>{
 const findAny=id=>recipes.find(x=>x.id===id)||LIB.find(x=>x.id===id)||aiRecs.find(x=>x.id===id);
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act],[data-b],[data-r],[data-f],[data-cat]');if(!t)return;
-  if(t.dataset.b){const b=items.find(x=>x.id===t.dataset.b);if(b)itemView(b);return}
+  if(t.dataset.b){const b=items.find(x=>x.id===t.dataset.b);if(!b)return;if(arr&&!isP(b.cat)){pickSwap(b);return}itemView(b);return}
   if(t.dataset.r||t.dataset.f){const r=findAny(t.dataset.r||t.dataset.f);if(r)recipeView(r);return}
   if(t.dataset.cat!==undefined){cat=t.dataset.cat;renderShelf();return}
   const a=t.dataset.act,id=t.dataset.id;
   if(a==='close')close();
   else if(a==='newb')itemForm(null,false);
   else if(a==='newp')itemForm(null,true);
+  else if(a==='arr'){arr=!arr;selId=null;renderShelf()}
   else if(a==='pickc')pickC(+t.dataset.i);
   else if(a==='newr')recipeForm();
   else if(a==='editb')itemForm(items.find(x=>x.id===id));
   else if(a==='editr')recipeForm(recipes.find(x=>x.id===id));
-  else if(a==='adopt'){const r=findAny(id);if(r)recipeForm({name:r.name,glass:r.glass,method:r.method,ings:r.ings.map(i=>({...i})),steps:[...r.steps],note:r.why||''})}
+  else if(a==='adopt'){const r=findAny(id);if(r)recipeForm({photo2:'',name:r.name,glass:r.glass,method:r.method,ings:r.ings.map(i=>({...i})),steps:[...r.steps],note:r.why||''})}
   else if(a==='addi'){$('#ings').insertAdjacentHTML('beforeend',ingRow());$('#ings').lastElementChild.querySelector('input').focus()}
   else if(a==='adds'){$('#steps').insertAdjacentHTML('beforeend',stepRow());renum();$('#steps').lastElementChild.querySelector('textarea').focus()}
   else if(a==='rm'){t.parentElement.remove();renum()}
-  else if(a==='nophoto'){dropPhoto=true;if(pend)URL.revokeObjectURL(pend.url);pend=null;$('#pick').innerHTML='<div class="hint">사진 찍기 또는 앨범에서 고르기</div><input type="file" accept="image/*" id="file" aria-label="사진 선택">';t.remove()}
+  else if(a==='nophoto'){const k=t.dataset.k||'1';dropPhoto[k]=true;if(pend[k])URL.revokeObjectURL(pend[k].url);delete pend[k];$('#pick'+k).innerHTML=hint('',k);t.remove()}
   else if(a==='delb'||a==='delr'){if(armed===t){remove(a==='delb'?'b':'r',id)}else{armed=t;t.classList.add('danger');t.textContent='한 번 더 누르면 삭제'}}
 });
 $('#canmake').onclick=e=>{onlyAll=!onlyAll;e.currentTarget.setAttribute('aria-pressed',onlyAll);renderList()};
